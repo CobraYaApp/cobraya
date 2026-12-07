@@ -6,9 +6,9 @@ window.APP_CONFIG = {
   supabaseKey: 'sb_publishable_90U1LHG04umILAUi-YxtHQ_H7tXWGp7', // clave "anon public" (Project Settings → API)
   app: 'cobraya',
   nombre: 'CobraYa',
-  trialDias: 7, // días de prueba gratis
+  trialDias: 30, // días de prueba gratis
   precio: 5, // US$ por mes del plan
   whatsapp: '573157876997', // WhatsApp (con código de país, sin +) donde te escriben para activar el plan
-  terminosV: '1.2',
+  terminosV: '1.3',
   terminosKey: 'cobraya-terminos'
 };

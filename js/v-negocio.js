@@ -97,12 +97,13 @@
         '<p class="nota">Espacio usado: ' + U.fmt(TC.store.usoBytes() / 1024, 0) + ' KB · ' + st.ventas.length + ' ventas guardadas.</p>' +
         '<button type="button" class="btn peligro" data-act="borrar-todo">Borrar todos los datos</button>') +
       (TC.plan && TC.plan.htmlPlan() ? seccion('plan', '💳 Mi plan', TC.plan.htmlPlan()) : '') +
+      (TC.datos && TC.datos.htmlDatos() ? seccion('datos', '🔒 Mis datos (opcional)', TC.datos.htmlDatos()) : '') +
       (TC.auth && TC.auth.htmlCuenta() ? seccion('cuenta', '👤 Mi cuenta', TC.auth.htmlCuenta()) : '') +
       seccion('guia', '📖 Guía de uso', '<p class="nota">Aprende para qué sirve CobraYa y cómo usar Cobrar, Caja y Fiados.</p><button type="button" class="btn pri" data-act="guia">Ver la guía</button>') +
       seccion('acerca', 'ℹ️ Acerca de CobraYa',
         '<p class="nota">Versión ' + esc(TC.VERSION || '1.0.0') + ' · MKDdigital. Funciona sin internet; solo necesita conexión para actualizar la tasa.</p><p class="nota"><a class="link" href="terminos.html" target="_blank" rel="noopener">Términos de uso y privacidad ↗</a></p>' +
         '<p class="nota"><b>Aviso:</b> los tickets son comprobantes internos, <b>no son facturas fiscales</b>. Si tu actividad exige factura, emítela por los medios autorizados por el SENIAT. Las tasas provienen de fuentes públicas (DolarApi); verifica con el BCV ante cualquier duda.</p>' +
-        '<p class="nota">Privacidad: las ventas, clientes y fiados de tu negocio se guardan únicamente en tu teléfono; la app no los envía a ningún servidor. Solo los datos de tu cuenta (nombre, contacto y correo) se guardan en el servicio de cuentas.</p>' +
+        '<p class="nota">Privacidad: las ventas, clientes y fiados de tu negocio se guardan únicamente en tu teléfono. Solo si tú lo autorizas en «Mis datos», se envía un resumen diario de totales (sin nombres de clientes). Solo los datos de tu cuenta (nombre, contacto y correo) se guardan en el servicio de cuentas.</p>' +
         '<div id="zona-instalar"></div>');
     var zi = $('#zona-instalar', cont);
     if (zi) zi.innerHTML = TC.app.htmlInstalar();
@@ -243,6 +244,7 @@
 
   function onChange(e) {
     var t = e.target;
+    if (TC.datos && TC.datos.alCambiar(e, cont)) return;
     if (t.id === 'chk-igtf') {
       S().negocio.igtf_activo = t.checked;
       $('#igtf-det', cont).hidden = !t.checked;

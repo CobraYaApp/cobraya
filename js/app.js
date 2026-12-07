@@ -357,6 +357,10 @@
     refrescarTasa(false);
     registrarSW();
     pedirTerminos();
+    if (TC.datos) {
+      TC.datos.iniciar();
+      setTimeout(TC.datos.primeraVez, 2500);
+    }
   }
 
   TC.app = {

@@ -8,7 +8,7 @@
   var SUPABASE_URL = 'https://gfquninofkgzofyqjsgx.supabase.co'; // Ej: https://abcd1234.supabase.co  (déjalo vacío para usar solo WhatsApp)
   var SUPABASE_KEY = 'sb_publishable_90U1LHG04umILAUi-YxtHQ_H7tXWGp7'; // clave "anon public" (segura de publicar: la tabla solo permite insertar)
   var PRODUCTO = 'cobraya';
-  var TERMINOS_V = '1.2'; // súbela cuando cambies terminos.html de forma importante
+  var TERMINOS_V = '1.3'; // súbela cuando cambies terminos.html de forma importante
 
   var f = document.getElementById('f-registro');
   if (!f) return;
@@ -30,14 +30,14 @@
     msg.hidden = !t;
   }
   function textoWa(d) {
-    return 'Hola, quiero probar CobraYa 7 días.\nNombre: ' + d.nombre + '\nNegocio: ' + d.negocio + (d.tipo ? ' (' + d.tipo + ')' : '') + '\nTeléfono: ' + d.telefono + '\nCorreo: ' + d.email;
+    return 'Hola, quiero probar CobraYa 30 días.\nNombre: ' + d.nombre + '\nNegocio: ' + d.negocio + (d.tipo ? ' (' + d.tipo + ')' : '') + '\nTeléfono: ' + d.telefono + '\nCorreo: ' + d.email;
   }
   function mostrarListo(d, guardado) {
     f.hidden = true;
     ok.hidden = false;
     document.getElementById('r-ok-txt').textContent = guardado
-      ? '¡Listo, ' + d.nombre + '! Quedaste registrado. Te escribiremos por WhatsApp o correo para activar tu prueba de 7 días.'
-      : 'Casi listo, ' + d.nombre + '. Toca el botón para enviarnos tus datos por WhatsApp y activar tu prueba de 7 días.';
+      ? '¡Listo, ' + d.nombre + '! Quedaste registrado. Te escribiremos por WhatsApp o correo para activar tu prueba de 30 días.'
+      : 'Casi listo, ' + d.nombre + '. Toca el botón para enviarnos tus datos por WhatsApp y activar tu prueba de 30 días.';
     var n = numeroWa();
     wa.href = 'https://wa.me/' + n + '?text=' + encodeURIComponent(textoWa(d));
     wa.target = '_blank';

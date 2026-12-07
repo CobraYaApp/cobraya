@@ -11,7 +11,7 @@
   var CFG = root.APP_CONFIG || {};
   var APP = CFG.app || 'app';
   var NOMBRE = CFG.nombre || 'la app';
-  var DIAS = Number(CFG.trialDias) || 7;
+  var DIAS = Number(CFG.trialDias) || 30;
   var PRECIO = Number(CFG.precio) || 5;
   var WA = String(CFG.whatsapp || '').replace(/\D/g, '');
   var KC = APP + '-licencia';
