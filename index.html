@@ -21,16 +21,17 @@
   </head>
   <body>
     <div class="app">
+      <div class="marca" aria-hidden="true"><svg class="marca-logo" viewBox="0 0 64 64"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="28" cy="34" r="22" fill="url(#mg)"/><text x="28" y="44" font-family="Arial,sans-serif" font-weight="900" font-size="30" text-anchor="middle" fill="#04130d">$</text><circle cx="47" cy="17" r="11" fill="#fbbf24"/><text x="47" y="22" font-family="Arial,sans-serif" font-weight="900" font-size="12" text-anchor="middle" fill="#1a1000">Bs</text></svg><span class="marca-txt">Cobra<b>Ya</b></span></div>
       <header id="tasa-bar" class="tasa-bar"></header>
       <main id="vista" class="vista" tabindex="-1"></main>
     </div>
 
     <nav id="tabs" class="tabs" aria-label="Secciones">
       <div class="tabs-in">
-        <button type="button" data-tab="cobrar" class="tab"><span class="t-ico" aria-hidden="true">⚡</span><span>Cobrar</span></button>
-        <button type="button" data-tab="caja" class="tab"><span class="t-ico" aria-hidden="true">📊</span><span>Caja</span></button>
-        <button type="button" data-tab="fiados" class="tab"><span class="t-ico" aria-hidden="true">📒</span><span>Fiados</span><i id="badge-fiados" class="badge" hidden></i></button>
-        <button type="button" data-tab="negocio" class="tab"><span class="t-ico" aria-hidden="true">⚙️</span><span>Mi Negocio</span></button>
+        <button type="button" data-tab="cobrar" class="tab"><span class="t-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Cobrar</span></button>
+        <button type="button" data-tab="caja" class="tab"><span class="t-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span>Caja</span></button>
+        <button type="button" data-tab="fiados" class="tab"><span class="t-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6"/></svg></span><span>Fiados</span><i id="badge-fiados" class="badge" hidden></i></button>
+        <button type="button" data-tab="negocio" class="tab"><span class="t-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span>Mi Negocio</span></button>
       </div>
     </nav>
 

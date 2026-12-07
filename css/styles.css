@@ -1036,3 +1036,181 @@ details.sec[open] > summary::after {
   opacity: 0.45;
   pointer-events: none;
 }
+
+/* =====================================================================
+   v1.2 — Refresh visual: marca, profundidad, iconos vectoriales
+   ===================================================================== */
+:root {
+  --grad-verde: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
+  --brillo: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+[data-tema='claro'] {
+  --grad-verde: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  --brillo: 0 1px 2px rgba(17, 24, 39, 0.06), 0 8px 24px rgba(17, 24, 39, 0.08);
+}
+body {
+  background:
+    radial-gradient(900px 380px at 85% -120px, rgba(16, 185, 129, 0.16), transparent 70%),
+    radial-gradient(700px 320px at -10% 8%, rgba(251, 191, 36, 0.07), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(12px + var(--safe-t)) 16px 2px;
+}
+.marca-logo {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 4px 10px rgba(16, 185, 129, 0.35));
+}
+.marca-txt {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+.marca-txt b {
+  color: var(--verde-txt);
+}
+.tasa-bar {
+  top: 0;
+  background: rgba(11, 15, 25, 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 8px;
+}
+[data-tema='claro'] .tasa-bar {
+  background: rgba(243, 244, 246, 0.85);
+}
+.seg {
+  border-radius: 14px;
+}
+.seg button {
+  transition: background 0.2s, color 0.2s;
+}
+.seg button.on {
+  background: var(--grad-verde);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+.tb-valor b {
+  font-size: 34px;
+  background: var(--grad-verde);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.card {
+  border-radius: 20px;
+  border-color: rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0)) , var(--card);
+  box-shadow: var(--brillo);
+  padding: 16px;
+}
+[data-tema='claro'] .card {
+  border-color: var(--borde);
+  background: var(--card);
+}
+.etq {
+  font-size: 12px;
+  letter-spacing: 0.9px;
+}
+.tarjeta-monto {
+  border-color: rgba(16, 185, 129, 0.35);
+  background:
+    radial-gradient(420px 160px at 100% 0, rgba(16, 185, 129, 0.16), transparent 70%),
+    var(--card);
+}
+.signo {
+  background: var(--grad-verde);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.input-gigante {
+  font-size: 50px;
+  letter-spacing: -1px;
+}
+.bs-gigante {
+  color: var(--txt);
+}
+.bienvenida {
+  border-color: rgba(251, 191, 36, 0.35);
+  background:
+    linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(16, 185, 129, 0.08)),
+    var(--card);
+}
+.btn {
+  border-radius: 16px;
+  transition: transform 0.12s ease, filter 0.2s;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn.pri {
+  background: var(--grad-verde);
+  border-color: transparent;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.32);
+}
+.btn.pri:disabled {
+  box-shadow: none;
+}
+.input {
+  border-radius: 14px;
+}
+.metodo {
+  border-width: 1.5px;
+  border-radius: 16px;
+  transition: transform 0.12s ease, border-color 0.2s, background 0.2s;
+}
+.metodo:active {
+  transform: scale(0.95);
+}
+.metodo.sel {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.24), rgba(16, 185, 129, 0.08));
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+}
+.tabs {
+  background: rgba(17, 24, 39, 0.86);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+[data-tema='claro'] .tabs {
+  background: rgba(255, 255, 255, 0.9);
+}
+.tab {
+  transition: color 0.2s;
+}
+.tab .t-ico {
+  filter: none;
+  opacity: 1;
+  display: flex;
+  width: 44px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  transition: background 0.2s;
+}
+.tab .ico {
+  width: 22px;
+  height: 22px;
+}
+.tab.on .t-ico {
+  background: rgba(16, 185, 129, 0.18);
+}
+.tab.on {
+  color: var(--verde-txt);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .metodo, .seg button, .tab, .tab .t-ico { transition: none; }
+  .btn:active:not(:disabled), .metodo:active { transform: none; }
+}
+.acciones .btn {
+  font-size: 15px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
