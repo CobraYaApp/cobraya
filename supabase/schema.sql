@@ -232,3 +232,23 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function catalogo_publico(text) from public;
 grant execute on function catalogo_publico(text) to anon, authenticated;
+
+-- ---------------------------------------------------------------- registro de interesados (landing)
+-- La landing pública solo puede INSERTAR. Nadie sin sesión puede leer, cambiar ni borrar registros.
+create table if not exists leads (
+  id uuid primary key default gen_random_uuid(),
+  creado timestamptz not null default now(),
+  producto text not null default 'cobraya' check (producto in ('cobraya','bitacorapro')),
+  nombre text not null check (char_length(nombre) between 2 and 80),
+  negocio text not null check (char_length(negocio) between 2 and 80),
+  tipo text check (tipo is null or char_length(tipo) <= 40),
+  telefono text not null check (telefono ~ '^\+?[0-9]{8,15}$'),
+  email text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' and char_length(email) <= 120),
+  consentimiento boolean not null check (consentimiento),
+  estado text not null default 'nuevo'
+);
+alter table leads enable row level security;
+drop policy if exists leads_insert_publico on leads;
+create policy leads_insert_publico on leads for insert to anon with check (consentimiento and estado = 'nuevo');
+revoke all on leads from anon, authenticated;
+grant insert (producto, nombre, negocio, tipo, telefono, email, consentimiento) on leads to anon;

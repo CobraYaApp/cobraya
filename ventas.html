@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Calculadora de cobro a la tasa del día, cuadre de caja y libreta de fiados en dólares. Para bodegas, farmacias, ferreterías y kioscos. Funciona sin internet."><title>CobraYa — Cobra en dólares y bolívares sin calcular a mano</title>
 <link rel="icon" href="assets/icon-192.png"><link rel="stylesheet" href="css/ventas.css"></head>
 <body><div class="w">
@@ -9,8 +9,20 @@
 <a class="btn" data-wa="Hola, quiero probar CobraYa en mi negocio." href="#">💬 Pedir demo por WhatsApp</a><a class="btn s" href="index.html">Probar la app ahora</a>
 <h2>Qué hace</h2><div class="g"><div class="c"><div class="i" aria-hidden="true">⚡</div><b>Cobro en segundos</b><span>Escribes el monto en $ y ves el equivalente en Bs a la tasa BCV, paralelo o la que tú escribas. Pago mixto con vuelto.</span></div><div class="c"><div class="i" aria-hidden="true">📊</div><b>Cierre de caja</b><span>Cuenta lo que hay por método de pago y ve la diferencia contra lo vendido. Sin sorpresas al final del día.</span></div><div class="c"><div class="i" aria-hidden="true">📒</div><b>Fiados en dólares</b><span>La deuda queda anclada en $ aunque cambie la tasa; los abonos se aplican a las deudas más viejas primero.</span></div><div class="c"><div class="i" aria-hidden="true">📲</div><b>Funciona sin internet</b><span>Si no hay señal, usa la última tasa guardada y te avisa. Se instala en la pantalla de inicio.</span></div><div class="c"><div class="i" aria-hidden="true">💬</div><b>Recibos y recordatorios</b><span>Envía el recibo o el recordatorio de deuda por WhatsApp con un toque.</span></div><div class="c"><div class="i" aria-hidden="true">🔒</div><b>Tus datos son tuyos</b><span>Se guardan en tu teléfono; puedes bajar un respaldo cuando quieras.</span></div></div>
 <h2>¿Para quién es?</h2><ul><li>Bodegas, abastos y kioscos</li><li>Farmacias y ferreterías pequeñas</li><li>Vendedores independientes y servicios</li><li>Quien lleva los fiados en un cuaderno</li></ul>
+<h2 id="registro">Pide tu prueba gratis de 30 días</h2>
+<div class="c reg"><form id="f-registro" novalidate>
+<label class="f">Tu nombre<input id="r-nombre" autocomplete="name" maxlength="80" required></label>
+<label class="f">Nombre de tu negocio<input id="r-negocio" autocomplete="organization" maxlength="80" required></label>
+<label class="f">Tipo de negocio<select id="r-tipo"><option value="">Elige uno (opcional)</option><option>Bodega o abasto</option><option>Farmacia</option><option>Ferretería</option><option>Kiosco o puesto</option><option>Servicios</option><option>Otro</option></select></label>
+<label class="f">Teléfono / WhatsApp<input id="r-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="584141234567" maxlength="20" required></label>
+<label class="f">Correo<input id="r-email" type="email" inputmode="email" autocomplete="email" maxlength="120" required></label>
+<label class="ch"><input type="checkbox" id="r-ok-acepto"><span>Acepto que usen mi nombre, teléfono y correo solo para contactarme sobre CobraYa. Puedo pedir que los borren cuando quiera.</span></label>
+<p class="err" id="r-msg" role="alert" hidden></p>
+<button type="submit" class="btn" id="r-enviar">Quiero mi prueba gratis</button>
+</form>
+<div id="r-ok" hidden><p id="r-ok-txt"></p><a class="btn" id="r-wa" href="#">💬 Escribirnos por WhatsApp</a><a class="btn s" href="index.html">Probar la app ahora</a></div></div>
 <h2>Planes</h2><div class="g"><div class="c"><b>Prueba</b><div class="pr">Gratis 30 días</div><span>Todas las funciones para que la pruebes en tu caja real.</span></div><div class="c"><b>Básico</b><div class="pr">Por definir en el piloto</div><span>Cobro, caja y fiados en tu teléfono.</span></div><div class="c"><b>Pro</b><div class="pr">Por definir en el piloto</div><span>Todo lo anterior + respaldo en la nube y catálogo/pedidos por link (próximamente).</span></div></div>
 <p class="n"><b>Lo que debes saber:</b> Los datos se guardan en el teléfono: descarga un respaldo cada semana. La tasa viene de una fuente pública y puede tardar o cambiar: verifícala antes de cobrar montos grandes. La app no emite facturas fiscales ni sustituye tu obligación tributaria.</p>
 <footer>CobraYa · Hecho en Venezuela. Sin anuncios, sin rastreadores y sin librerías externas.</footer></div>
 <div class="bar"><a class="btn" data-wa="Hola, quiero probar CobraYa en mi negocio." href="#">💬 Escríbenos por WhatsApp</a></div>
-<script src="js/ventas.js"></script></body></html>
+<script src="js/ventas.js"></script><script src="js/registro.js"></script></body></html>

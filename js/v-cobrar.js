@@ -73,7 +73,7 @@
 
     c.innerHTML =
       (nuevo
-        ? '<section class="card bienvenida"><b>¡Bienvenido a CobraYa!</b><p>Configura el nombre de tu negocio y tus datos de Pago Móvil para que salgan en cada ticket.</p><button type="button" class="btn sec" data-act="ir-negocio">Configurar mi negocio</button></section>'
+        ? '<section class="card bienvenida"><b>¡Bienvenido a CobraYa!</b><p>Configura el nombre de tu negocio y tus datos de Pago Móvil para que salgan en cada ticket.</p><div class="acciones"><button type="button" class="btn sec" data-act="ir-negocio">Configurar mi negocio</button><button type="button" class="btn sec" data-act="demo">Ver con datos de ejemplo</button></div><p class="nota">Los datos de ejemplo se borran en Mi Negocio → Borrar todos los datos.</p></section>'
         : '') +
       '<section class="card tarjeta-monto">' +
       '<label for="in-monto" class="etq">Monto a cobrar en dólares</label>' +
@@ -380,6 +380,28 @@
       renderCarrito();
       actualizar();
     } else if (a === 'ir-negocio') TC.app.ir('negocio');
+    else if (a === 'demo') cargarDemo();
+  }
+
+  // Carga 4 ventas de ejemplo (3 cobradas y 1 fiada) solo si no hay ninguna venta real.
+  function cargarDemo() {
+    try {
+      if (TC.store.data.ventas.length) return TC.util.toast('Ya tienes ventas: no se cargan ejemplos', 'error');
+      var tasa = TC.tasa.actual();
+      if (!(tasa.valor > 0)) return TC.util.toast('Primero define la tasa del día (BCV, paralelo o manual).', 'error');
+      var cobro = function (monto, concepto, metodo, ref) {
+        TC.caja.registrarVenta({ items: [], montoLibre: monto, concepto: concepto, clienteNombre: '', pagos: [{ metodo: metodo, monto: metodo === 'pago_movil' || metodo === 'punto' ? Math.round(monto * tasa.valor * 100) / 100 : monto, ref: ref || '' }] });
+      };
+      cobro(5, 'Ejemplo: harina y arroz', 'efectivo_usd');
+      cobro(8.5, 'Ejemplo: refrescos', 'pago_movil', '1234');
+      cobro(12, 'Ejemplo: mercado', 'punto', '5678');
+      var cl = TC.caja.upsertCliente('Pedro (ejemplo)', '');
+      TC.caja.registrarVenta({ items: [], montoLibre: 3, concepto: 'Ejemplo: fiado', clienteId: cl.id, clienteNombre: cl.nombre, pagos: [] });
+      TC.util.toast('Datos de ejemplo cargados. Mira Caja y Fiados.');
+      TC.app.ir('caja');
+    } catch (e) {
+      TC.util.toast(e.message || 'No se pudieron cargar los ejemplos', 'error');
+    }
   }
 
   TC.views = TC.views || {};
