@@ -245,10 +245,13 @@ create table if not exists leads (
   telefono text not null check (telefono ~ '^\+?[0-9]{8,15}$'),
   email text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]{2,}$' and char_length(email) <= 120),
   consentimiento boolean not null check (consentimiento),
+  terminos_version text not null default '1.0' check (char_length(terminos_version) <= 10),
   estado text not null default 'nuevo'
 );
 alter table leads enable row level security;
 drop policy if exists leads_insert_publico on leads;
 create policy leads_insert_publico on leads for insert to anon with check (consentimiento and estado = 'nuevo');
 revoke all on leads from anon, authenticated;
-grant insert (producto, nombre, negocio, tipo, telefono, email, consentimiento) on leads to anon;
+grant insert (producto, nombre, negocio, tipo, telefono, email, consentimiento, terminos_version) on leads to anon;
+-- Para bases ya creadas con la versión anterior de la tabla:
+alter table leads add column if not exists terminos_version text not null default '1.0';

@@ -1209,8 +1209,14 @@ body {
   .btn, .metodo, .seg button, .tab, .tab .t-ico { transition: none; }
   .btn:active:not(:disabled), .metodo:active { transform: none; }
 }
+.acciones {
+  flex-wrap: wrap;
+}
 .acciones .btn {
   font-size: 15px;
   padding: 0 10px;
-  white-space: nowrap;
+  min-width: 0;
+}
+.bienvenida .acciones .btn {
+  flex: 1 1 100%;
 }

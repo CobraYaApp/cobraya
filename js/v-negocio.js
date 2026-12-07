@@ -97,7 +97,7 @@
         '<p class="nota">Espacio usado: ' + U.fmt(TC.store.usoBytes() / 1024, 0) + ' KB · ' + st.ventas.length + ' ventas guardadas.</p>' +
         '<button type="button" class="btn peligro" data-act="borrar-todo">Borrar todos los datos</button>') +
       seccion('acerca', 'ℹ️ Acerca de CobraYa',
-        '<p class="nota">Versión ' + esc(TC.VERSION || '1.0.0') + ' · MKDdigital. Funciona sin internet; solo necesita conexión para actualizar la tasa.</p>' +
+        '<p class="nota">Versión ' + esc(TC.VERSION || '1.0.0') + ' · MKDdigital. Funciona sin internet; solo necesita conexión para actualizar la tasa.</p><p class="nota"><a class="link" href="terminos.html" target="_blank" rel="noopener">Términos de uso y privacidad ↗</a></p>' +
         '<p class="nota"><b>Aviso:</b> los tickets son comprobantes internos, <b>no son facturas fiscales</b>. Si tu actividad exige factura, emítela por los medios autorizados por el SENIAT. Las tasas provienen de fuentes públicas (DolarApi); verifica con el BCV ante cualquier duda.</p>' +
         '<p class="nota">Privacidad: tus datos y los de tus clientes se guardan únicamente en tu teléfono; la app no los envía a ningún servidor.</p>' +
         '<div id="zona-instalar"></div>');

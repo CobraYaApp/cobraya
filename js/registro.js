@@ -8,6 +8,7 @@
   var SUPABASE_URL = ''; // Ej: https://abcd1234.supabase.co  (déjalo vacío para usar solo WhatsApp)
   var SUPABASE_KEY = ''; // clave "anon public" (segura de publicar: la tabla solo permite insertar)
   var PRODUCTO = 'cobraya';
+  var TERMINOS_V = '1.0'; // súbela cuando cambies terminos.html de forma importante
 
   var f = document.getElementById('f-registro');
   if (!f) return;
@@ -59,7 +60,7 @@
     if (d.negocio.length < 2) return error('Escribe el nombre de tu negocio.');
     if (!/^\+?[0-9]{8,15}$/.test(d.telefono)) return error('Teléfono no válido. Usa solo números, con código de país (ej: 584141234567).');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return error('Correo no válido.');
-    if (!document.getElementById('r-ok-acepto').checked) return error('Debes aceptar el uso de tus datos para continuar.');
+    if (!document.getElementById('r-ok-acepto').checked) return error('Debes aceptar los términos y la política de privacidad para continuar.');
 
     if (!SUPABASE_URL || !SUPABASE_KEY) return mostrarListo(d, false);
 
@@ -68,7 +69,7 @@
     fetch(SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/leads', {
       method: 'POST',
       headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ nombre: d.nombre, negocio: d.negocio, tipo: d.tipo || null, telefono: d.telefono, email: d.email, producto: PRODUCTO, consentimiento: true })
+      body: JSON.stringify({ nombre: d.nombre, negocio: d.negocio, tipo: d.tipo || null, telefono: d.telefono, email: d.email, producto: PRODUCTO, consentimiento: true, terminos_version: TERMINOS_V })
     })
       .then(function (r) {
         if (!r.ok) throw new Error('http ' + r.status);

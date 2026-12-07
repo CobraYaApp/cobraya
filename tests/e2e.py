@@ -49,6 +49,20 @@ with sync_playwright() as p:
 
     # ---------- 1. Arranque y tasa ----------
     page.goto(URL)
+    # ---------- 0. Puerta de términos: obligatoria, no se puede cerrar sin aceptar ----------
+    page.wait_for_selector('#btn-terminos')
+    assert page.locator('#btn-terminos').is_disabled(), 'el botón debe estar bloqueado sin marcar la casilla'
+    page.keyboard.press('Escape')
+    page.mouse.click(5, 5)
+    assert page.locator('#btn-terminos').is_visible(), 'no debe cerrarse sin aceptar'
+    page.check('#chk-terminos')
+    page.click('#btn-terminos')
+    page.wait_for_selector('#btn-terminos', state='detached')
+    ac = page.evaluate("JSON.parse(localStorage.getItem('cobraya-terminos'))")
+    assert ac and ac['v'] == '1.0' and ac['fecha'], 'debe guardar versión y fecha de aceptación'
+    page.reload()
+    page.wait_for_selector('#out-bs')
+    assert page.locator('#btn-terminos').count() == 0, 'no debe volver a pedirse tras aceptar'
     page.wait_for_selector('#out-bs')
     expect(page.locator('.tb-valor b')).to_have_text('935,4819')
     expect(page.locator('.tb-sub')).to_contain_text('Tasa del 04/12')
@@ -241,6 +255,7 @@ with sync_playwright() as p:
     errs_f = []
     pf.on('console', lambda m: errs_f.append(m.text) if m.type in ('error', 'warning') else None)
     pf.on('pageerror', lambda e: errs_f.append(str(e)))
+    pf.add_init_script("localStorage.setItem('cobraya-terminos', JSON.stringify({v:'1.0',fecha:'2026-12-06T00:00:00Z'}))")
     pf.goto('file://' + os.path.join(RAIZ, 'index.html'))
     try:
         pf.wait_for_selector('#out-bs', timeout=5000)

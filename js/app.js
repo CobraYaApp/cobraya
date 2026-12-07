@@ -252,6 +252,54 @@
     });
   }
 
+  /* ---------- términos y datos: aceptación obligatoria (se guarda versión y fecha) ---------- */
+  var TERMINOS_V = '1.0';
+  var KEY_TERMINOS = 'cobraya-terminos';
+
+  function terminosAceptados() {
+    try {
+      var t = JSON.parse(localStorage.getItem(KEY_TERMINOS) || 'null');
+      return !!t && t.v === TERMINOS_V;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function pedirTerminos() {
+    if (terminosAceptados()) return;
+    var ok = false;
+    var sh = TC.ui.abrirSheet({
+      titulo: 'Antes de empezar',
+      cerrable: false,
+      html:
+        '<p class="texto">Para usar CobraYa necesitas aceptar los términos de uso y la política de privacidad.</p>' +
+        '<ul class="nota"><li>Tus ventas, clientes y fiados se guardan <b>solo en tu teléfono</b>.</li><li>No vendemos tus datos ni usamos anuncios.</li><li>Debes descargar un respaldo cada semana: sin respaldo, un cambio de teléfono borra tu información.</li></ul>' +
+        '<p><a class="link" href="terminos.html" target="_blank" rel="noopener">Leer términos y privacidad ↗</a></p>' +
+        '<label class="check grande"><input type="checkbox" id="chk-terminos"> <span>He leído y acepto los términos de uso y la política de privacidad.</span></label>' +
+        '<button type="button" class="btn pri grande" id="btn-terminos" disabled>Aceptar y continuar</button>'
+    });
+    // No se puede cerrar sin aceptar (ni con la X ni con Escape).
+    var realCerrar = sh.cerrar;
+    sh.cerrar = function () {
+      if (ok) realCerrar();
+    };
+    var x = sh.fondo.querySelector('[data-cerrar]');
+    if (x) x.hidden = true;
+    var chk = sh.el.querySelector('#chk-terminos');
+    var btn = sh.el.querySelector('#btn-terminos');
+    chk.addEventListener('change', function () {
+      btn.disabled = !chk.checked;
+    });
+    btn.addEventListener('click', function () {
+      if (!chk.checked) return;
+      try {
+        localStorage.setItem(KEY_TERMINOS, JSON.stringify({ v: TERMINOS_V, fecha: new Date().toISOString() }));
+      } catch (e) {}
+      ok = true;
+      realCerrar();
+    });
+  }
+
   /* ---------- arranque ---------- */
 
   function init() {
@@ -303,6 +351,7 @@
 
     refrescarTasa(false);
     registrarSW();
+    pedirTerminos();
   }
 
   TC.app = {
