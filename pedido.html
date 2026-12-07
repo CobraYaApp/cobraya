@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es" data-tema="oscuro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ve.dolarapi.com; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#0B0F19" />
+    <meta name="robots" content="noindex" />
+    <title>Haz tu pedido</title>
+    <link rel="icon" type="image/png" href="assets/icon-192.png" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="tasa-bar" id="pd-cab"></header>
+      <main class="vista" id="pd-main"></main>
+    </div>
+    <div id="toast-root" aria-live="polite"></div>
+    <noscript><p class="noscript">Necesitas activar JavaScript para armar tu pedido.</p></noscript>
+    <script src="js/util.js"></script>
+    <script src="js/tasa-api.js"></script>
+    <script src="js/pedido.js"></script>
+  </body>
+</html>

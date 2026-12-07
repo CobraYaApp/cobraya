@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es" data-tema="oscuro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://ve.dolarapi.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#0B0F19" />
+    <meta name="description" content="CobraYa: cobra en dólares y bolívares a la tasa del día, cuadra tu caja y controla tus fiados. Funciona sin internet." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CobraYa" />
+    <title>CobraYa</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" href="assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="assets/icon-192.png" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header id="tasa-bar" class="tasa-bar"></header>
+      <main id="vista" class="vista" tabindex="-1"></main>
+    </div>
+
+    <nav id="tabs" class="tabs" aria-label="Secciones">
+      <div class="tabs-in">
+        <button type="button" data-tab="cobrar" class="tab"><span class="t-ico" aria-hidden="true">⚡</span><span>Cobrar</span></button>
+        <button type="button" data-tab="caja" class="tab"><span class="t-ico" aria-hidden="true">📊</span><span>Caja</span></button>
+        <button type="button" data-tab="fiados" class="tab"><span class="t-ico" aria-hidden="true">📒</span><span>Fiados</span><i id="badge-fiados" class="badge" hidden></i></button>
+        <button type="button" data-tab="negocio" class="tab"><span class="t-ico" aria-hidden="true">⚙️</span><span>Mi Negocio</span></button>
+      </div>
+    </nav>
+
+    <datalist id="dl-clientes"></datalist>
+    <datalist id="dl-bancos"></datalist>
+    <div id="sheet-root"></div>
+    <div id="toast-root" aria-live="polite"></div>
+
+    <noscript><p class="noscript">CobraYa necesita JavaScript activado para funcionar.</p></noscript>
+
+    <script src="js/util.js"></script>
+    <script src="js/calculadora.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/tasa-api.js"></script>
+    <script src="js/caja.js"></script>
+    <script src="js/fiados.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/v-pagos.js"></script>
+    <script src="js/v-cobrar.js"></script>
+    <script src="js/v-caja.js"></script>
+    <script src="js/v-fiados.js"></script>
+    <script src="js/v-negocio.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

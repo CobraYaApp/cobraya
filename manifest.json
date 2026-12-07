@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "CobraYa",
+  "short_name": "CobraYa",
+  "description": "Cobra en dólares y bolívares a la tasa del día, cuadra tu caja y controla tus fiados. Funciona sin internet.",
+  "lang": "es-VE",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0F19",
+  "theme_color": "#0B0F19",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

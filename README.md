@@ -1,0 +1,52 @@
+# CobraYa
+
+Caja para comercios venezolanos: cobra en USD y Bs a la tasa BCV del día, con vuelto, cobro mixto, IGTF opcional, fiados anclados en USD, cierre de caja y tickets por WhatsApp. Funciona sin internet (PWA offline-first). **Sin servidor, sin build, sin dependencias.**
+
+## Qué incluye (v1.0.0)
+
+- Cobrar rápido (monto + método) o con carrito de productos; cobro mixto con vuelto en Bs o $.
+- Tasa BCV / Paralelo / Manual desde DolarApi, con caché, aviso de tasa vieja (>24 h) y protección ante saltos raros (>25 %).
+- IGTF opcional (apagado por defecto; solo para Sujetos Pasivos Especiales).
+- Fiados en USD, abonos en cualquier moneda (FIFO), recordatorio por WhatsApp.
+- Caja por bolsillos (Bs digital, efectivo Bs, efectivo $, digital $), arqueo, cierre y reporte por WhatsApp, CSV.
+- Link de pedido para clientes (`pedido.html`), respaldo/restauración JSON, modo claro/oscuro.
+- `supabase/schema.sql`: esquema listo para la Fase 2 (sincronización). **El código de sincronización aún no está escrito.**
+
+## Probar en tu computador
+
+```bash
+python3 -m http.server 8080      # y abre http://localhost:8080
+```
+También abre con doble clic en `index.html` (la instalación como app y el modo offline requieren http/https).
+
+## Publicar (GitHub + Render, gratis)
+
+1. Sube esta carpeta a un repositorio de GitHub.
+2. Render → New → **Blueprint** → elige el repo (usa `render.yaml`, sitio estático).
+3. Abre la URL en el celular → menú del navegador → **Instalar app / Agregar a pantalla de inicio**.
+4. **Primer despliegue — verificar dos cosas** (no se pudieron probar desde el entorno de desarrollo):
+   - Que la barra de tasa muestre BCV real (si sale error de red, DolarApi no permite CORS desde tu dominio: se necesita un proxy o fuente alterna).
+   - Que al desconectar internet y recargar la app abra normalmente.
+5. **Cada vez que cambies un archivo, sube `VERSION` en `sw.js`** o los celulares seguirán con la versión vieja.
+
+## Supabase (Fase 2)
+
+1. Crea un proyecto en supabase.com → SQL Editor → pega y ejecuta `supabase/schema.sql` (se puede repetir sin riesgo).
+2. El plan gratis **pausa el proyecto tras ~7 días de poca actividad**. Agrega en GitHub los secrets `SUPABASE_URL` y `SUPABASE_ANON_KEY`; el workflow `.github/workflows/keepalive.yml` lo despierta cada 3 días. UptimeRobot sobre el sitio de Render **no** evita la pausa de Supabase.
+3. Las licencias las asignas tú (SQL Editor); los clientes solo pueden leerlas.
+
+## Pruebas
+
+```bash
+node --test tests/logica.test.js        # 33 pruebas de cálculo (tasas, IGTF, vuelto, fiados, caja)
+python3 tests/e2e.py --shots ./capturas  # navegador real (Playwright): flujo completo, offline, file://, XSS, CSP
+```
+
+## Límites conocidos
+
+- No emite facturas ni notas fiscales: es control interno, no sustituye la máquina fiscal ni la providencia del SENIAT.
+- Los datos viven en el teléfono (localStorage). Haz respaldo desde *Mi Negocio → Respaldo* hasta que exista la sincronización.
+- Si DolarApi cambia su formato o cae, usa la tasa Manual.
+
+## Landing de ventas
+Edita `js/ventas.js` y cambia `58XXXXXXXXXX` por tu WhatsApp; la landing queda en `/ventas.html`.
