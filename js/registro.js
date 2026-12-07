@@ -5,10 +5,10 @@
  * En ambos casos el usuario debe aceptar el tratamiento de sus datos. */
 (function () {
   'use strict';
-  var SUPABASE_URL = ''; // Ej: https://abcd1234.supabase.co  (déjalo vacío para usar solo WhatsApp)
-  var SUPABASE_KEY = ''; // clave "anon public" (segura de publicar: la tabla solo permite insertar)
+  var SUPABASE_URL = 'https://gfquninofkgzofyqjsgx.supabase.co'; // Ej: https://abcd1234.supabase.co  (déjalo vacío para usar solo WhatsApp)
+  var SUPABASE_KEY = 'sb_publishable_90U1LHG04umILAUi-YxtHQ_H7tXWGp7'; // clave "anon public" (segura de publicar: la tabla solo permite insertar)
   var PRODUCTO = 'cobraya';
-  var TERMINOS_V = '1.0'; // súbela cuando cambies terminos.html de forma importante
+  var TERMINOS_V = '1.1'; // súbela cuando cambies terminos.html de forma importante
 
   var f = document.getElementById('f-registro');
   if (!f) return;
@@ -68,7 +68,7 @@
     btn.textContent = 'Enviando…';
     fetch(SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/leads', {
       method: 'POST',
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ nombre: d.nombre, negocio: d.negocio, tipo: d.tipo || null, telefono: d.telefono, email: d.email, producto: PRODUCTO, consentimiento: true, terminos_version: TERMINOS_V })
     })
       .then(function (r) {

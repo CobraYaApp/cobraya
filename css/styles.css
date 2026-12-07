@@ -1220,3 +1220,68 @@ body {
 .bienvenida .acciones .btn {
   flex: 1 1 100%;
 }
+
+/* ---------- v1.4 Cuentas: pantalla de registro / ingreso ---------- */
+.auth {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  overflow-y: auto;
+  background:
+    radial-gradient(900px 380px at 85% -120px, rgba(16, 185, 129, 0.16), transparent 70%),
+    var(--bg);
+  padding: calc(18px + var(--safe-t)) 16px calc(28px + var(--safe-b));
+}
+.auth-in {
+  max-width: 440px;
+  margin: 0 auto;
+}
+.auth-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 18px;
+  font-size: 22px;
+}
+.auth-logo {
+  width: 40px;
+  height: 40px;
+}
+.auth-tabs {
+  margin-bottom: 16px;
+}
+.auth-h {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+.auth-err {
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--rojo);
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--rojo-txt);
+  font-weight: 700;
+  font-size: 14px;
+}
+.auth-ok {
+  margin: 0 0 12px;
+  color: var(--verde-txt);
+  font-weight: 700;
+}
+.auth-terminos {
+  align-items: flex-start;
+  font-size: 13.5px;
+  margin: 6px 0 8px;
+}
+.auth-terminos input {
+  margin-top: 2px;
+  flex: none;
+}
+.auth-terminos a {
+  color: var(--verde-txt);
+  text-decoration: underline;
+}
+body.auth-abierto {
+  overflow: hidden;
+}

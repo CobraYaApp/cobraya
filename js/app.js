@@ -253,8 +253,9 @@
   }
 
   /* ---------- términos y datos: aceptación obligatoria (se guarda versión y fecha) ---------- */
-  var TERMINOS_V = '1.0';
-  var KEY_TERMINOS = 'cobraya-terminos';
+  var CFG_APP = window.APP_CONFIG || {};
+  var TERMINOS_V = CFG_APP.terminosV || '1.1';
+  var KEY_TERMINOS = CFG_APP.terminosKey || 'cobraya-terminos';
 
   function terminosAceptados() {
     try {
@@ -364,6 +365,11 @@
     renderBar: renderBar
   };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  // Con cuentas configuradas, primero se exige registro/ingreso; si no, la app arranca como siempre.
+  function arrancar() {
+    if (TC.auth) TC.auth.requerir(init);
+    else init();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar);
+  else arrancar();
 })();

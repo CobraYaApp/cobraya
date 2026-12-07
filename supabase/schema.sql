@@ -255,3 +255,51 @@ revoke all on leads from anon, authenticated;
 grant insert (producto, nombre, negocio, tipo, telefono, email, consentimiento, terminos_version) on leads to anon;
 -- Para bases ya creadas con la versión anterior de la tabla:
 alter table leads add column if not exists terminos_version text not null default '1.0';
+
+-- ---------------------------------------------------------------- perfiles de usuario (cuentas)
+-- Al registrarse en Supabase Auth se crea automáticamente un perfil con los datos del formulario.
+-- La contraseña NUNCA pasa por estas tablas: la guarda Supabase Auth (cifrada con hash).
+create table if not exists perfiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  creado timestamptz not null default now(),
+  email text not null default '' check (char_length(email) <= 120),
+  nombre text not null default '' check (char_length(nombre) <= 60),
+  apellido text not null default '' check (char_length(apellido) <= 60),
+  telefono text not null default '' check (telefono = '' or telefono ~ '^\+?[0-9]{8,15}$'),
+  direccion text not null default '' check (char_length(direccion) <= 200),
+  terminos_version text not null default '' check (char_length(terminos_version) <= 10),
+  producto_origen text not null default '' check (producto_origen in ('', 'cobraya', 'bitacorapro'))
+);
+alter table perfiles enable row level security;
+drop policy if exists perfiles_select_propio on perfiles;
+create policy perfiles_select_propio on perfiles for select to authenticated using (id = auth.uid());
+drop policy if exists perfiles_update_propio on perfiles;
+create policy perfiles_update_propio on perfiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+revoke all on perfiles from anon, authenticated;
+grant select on perfiles to authenticated;
+grant update (nombre, apellido, telefono, direccion) on perfiles to authenticated;
+
+create or replace function crear_perfil() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  j jsonb := to_jsonb(new);
+  m jsonb := coalesce(j->'raw_user_meta_data', '{}'::jsonb);
+  tel text := regexp_replace(coalesce(m->>'telefono', ''), '[^0-9+]', '', 'g');
+begin
+  insert into perfiles (id, email, nombre, apellido, telefono, direccion, terminos_version, producto_origen)
+  values (
+    new.id,
+    left(coalesce(j->>'email', ''), 120),
+    left(coalesce(m->>'nombre', ''), 60),
+    left(coalesce(m->>'apellido', ''), 60),
+    case when tel ~ '^\+?[0-9]{8,15}$' then tel else '' end,
+    left(coalesce(m->>'direccion', ''), 200),
+    left(coalesce(m->>'terminos_version', ''), 10),
+    case when m->>'producto' in ('cobraya', 'bitacorapro') then m->>'producto' else '' end
+  )
+  on conflict (id) do nothing;
+  return new;
+end $$;
+revoke all on function crear_perfil() from public, anon, authenticated;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute function crear_perfil();
