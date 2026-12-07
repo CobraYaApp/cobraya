@@ -98,7 +98,13 @@
     if (c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit' || r.status === 429) return 'Demasiados intentos seguidos. Espera unos minutos y vuelve a intentar.';
     if (c === 'signup_disabled') return 'El registro está cerrado por ahora.';
     if (c === 'validation_failed' || /unable to validate email/i.test(m)) return 'Revisa el correo: no parece válido.';
-    return 'No se pudo completar. Intenta de nuevo en un momento.';
+    if (/sending .*email|smtp|confirmation email|recovery email/i.test(m)) return 'No pudimos enviar el correo de confirmación. Intenta de nuevo en unos minutos.' + cod(r);
+    return 'No se pudo completar. Intenta de nuevo en un momento.' + cod(r);
+  }
+  // Código técnico corto para poder diagnosticar (no contiene datos personales).
+  function cod(r) {
+    var j = r.j || {};
+    return ' (código ' + (r.status || 0) + (j.error_code ? ' ' + String(j.error_code).slice(0, 40) : '') + ')';
   }
 
   function registrar(d) {
@@ -163,6 +169,20 @@
         } catch (e) {}
         location.reload();
       }
+    });
+  }
+
+  // Entrega un token de acceso vigente (lo renueva si está por vencer). Sin red devuelve el que haya.
+  function tokenValido() {
+    var s = sesion();
+    if (!s || !configurado()) return Promise.resolve(null);
+    if (s.expires_at - Date.now() / 1000 > 60) return Promise.resolve(s.access_token);
+    return api('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh_token }).then(function (r) {
+      if (r.ok && r.j.access_token) {
+        guardar(r.j);
+        return r.j.access_token;
+      }
+      return r.red ? s.access_token : null;
     });
   }
 
@@ -441,6 +461,7 @@
     sesion: sesion,
     salir: salir,
     salirConfirmado: salirConfirmado,
+    tokenValido: tokenValido,
     htmlCuenta: htmlCuenta,
     refrescar: refrescar
   };

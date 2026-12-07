@@ -96,7 +96,9 @@
         '<input type="file" id="in-archivo" accept="application/json,.json" hidden>' +
         '<p class="nota">Espacio usado: ' + U.fmt(TC.store.usoBytes() / 1024, 0) + ' KB · ' + st.ventas.length + ' ventas guardadas.</p>' +
         '<button type="button" class="btn peligro" data-act="borrar-todo">Borrar todos los datos</button>') +
+      (TC.plan && TC.plan.htmlPlan() ? seccion('plan', '💳 Mi plan', TC.plan.htmlPlan()) : '') +
       (TC.auth && TC.auth.htmlCuenta() ? seccion('cuenta', '👤 Mi cuenta', TC.auth.htmlCuenta()) : '') +
+      seccion('guia', '📖 Guía de uso', '<p class="nota">Aprende para qué sirve CobraYa y cómo usar Cobrar, Caja y Fiados.</p><button type="button" class="btn pri" data-act="guia">Ver la guía</button>') +
       seccion('acerca', 'ℹ️ Acerca de CobraYa',
         '<p class="nota">Versión ' + esc(TC.VERSION || '1.0.0') + ' · MKDdigital. Funciona sin internet; solo necesita conexión para actualizar la tasa.</p><p class="nota"><a class="link" href="terminos.html" target="_blank" rel="noopener">Términos de uso y privacidad ↗</a></p>' +
         '<p class="nota"><b>Aviso:</b> los tickets son comprobantes internos, <b>no son facturas fiscales</b>. Si tu actividad exige factura, emítela por los medios autorizados por el SENIAT. Las tasas provienen de fuentes públicas (DolarApi); verifica con el BCV ante cualquier duda.</p>' +
@@ -294,7 +296,13 @@
         U.toast('Datos borrados');
         TC.app.recargarTodo();
       });
-    } else if (a === 'salir') TC.auth.salirConfirmado();
+    } else if (a === 'plan-ver') {
+      TC.plan.refrescar().then(function () {
+        TC.plan.revisar();
+        render();
+      });
+    } else if (a === 'guia') TC.guia.abrir(0);
+    else if (a === 'salir') TC.auth.salirConfirmado();
     else if (a === 'instalar') TC.app.instalar();
   }
 

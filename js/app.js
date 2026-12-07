@@ -267,7 +267,10 @@
   }
 
   function pedirTerminos() {
-    if (terminosAceptados()) return;
+    if (terminosAceptados()) {
+      if (TC.guia) TC.guia.primeraVez();
+      return;
+    }
     var ok = false;
     var sh = TC.ui.abrirSheet({
       titulo: 'Antes de empezar',
@@ -298,6 +301,7 @@
       } catch (e) {}
       ok = true;
       realCerrar();
+      if (TC.guia) TC.guia.primeraVez();
     });
   }
 
@@ -367,7 +371,10 @@
 
   // Con cuentas configuradas, primero se exige registro/ingreso; si no, la app arranca como siempre.
   function arrancar() {
-    if (TC.auth) TC.auth.requerir(init);
+    if (TC.auth) TC.auth.requerir(function () {
+      if (TC.plan) TC.plan.verificar(init);
+      else init();
+    });
     else init();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar);

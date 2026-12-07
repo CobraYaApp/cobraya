@@ -1285,3 +1285,21 @@ body {
 body.auth-abierto {
   overflow: hidden;
 }
+
+/* ---------- v1.5 Guía de uso ---------- */
+.guia-ico { font-size: 44px; text-align: center; margin: 4px 0 2px; }
+.guia-t { margin: 0 0 8px; text-align: center; font-size: 21px; }
+.guia-c { font-size: 15.5px; line-height: 1.5; }
+.guia-c p { margin: 0 0 10px; }
+.guia-c ul, .guia-c ol { margin: 0 0 10px; padding-left: 22px; }
+.guia-c li { margin-bottom: 6px; }
+.guia-pts { display: flex; justify-content: center; gap: 7px; margin: 14px 0 12px; }
+.guia-pts i { width: 8px; height: 8px; border-radius: 50%; background: var(--borde); }
+.guia-pts i.on { width: 22px; border-radius: 8px; background: var(--verde); }
+.guia .acciones .btn { flex: 1 1 0; }
+
+/* ---------- v1.6 Plan / fin de prueba ---------- */
+.auth-plan { z-index: 320; }
+.auth-plan .btn { display: flex; align-items: center; justify-content: center; width: 100%; margin: 10px 0; text-decoration: none; }
+.pl-precio { margin: 4px 0 10px; font-size: 20px; }
+.pl-precio b { font-size: 34px; color: var(--verde-txt); }

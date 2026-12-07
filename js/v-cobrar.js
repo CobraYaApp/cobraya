@@ -73,7 +73,7 @@
 
     c.innerHTML =
       (nuevo
-        ? '<section class="card bienvenida"><b>¡Bienvenido a CobraYa!</b><p>Configura el nombre de tu negocio y tus datos de Pago Móvil para que salgan en cada ticket.</p><div class="acciones"><button type="button" class="btn sec" data-act="ir-negocio">Configurar mi negocio</button><button type="button" class="btn sec" data-act="demo">Ver con datos de ejemplo</button></div><p class="nota">Los datos de ejemplo se borran en Mi Negocio → Borrar todos los datos.</p></section>'
+        ? '<section class="card bienvenida"><b>¡Bienvenido a CobraYa!</b><p>Configura el nombre de tu negocio y tus datos de Pago Móvil para que salgan en cada ticket.</p><div class="acciones"><button type="button" class="btn pri" data-act="guia">¿Para qué sirve? Ver guía</button><button type="button" class="btn sec" data-act="ir-negocio">Configurar mi negocio</button><button type="button" class="btn sec" data-act="demo">Ver con datos de ejemplo</button></div><p class="nota">Los datos de ejemplo se borran en Mi Negocio → Borrar todos los datos.</p></section>'
         : '') +
       '<section class="card tarjeta-monto">' +
       '<label for="in-monto" class="etq">Monto a cobrar en dólares</label>' +
@@ -380,6 +380,7 @@
       renderCarrito();
       actualizar();
     } else if (a === 'ir-negocio') TC.app.ir('negocio');
+    else if (a === 'guia') TC.guia.abrir(0);
     else if (a === 'demo') cargarDemo();
   }
 
