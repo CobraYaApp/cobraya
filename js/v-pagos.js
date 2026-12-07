@@ -32,7 +32,7 @@
         '<span class="fp-mon">' + (M.moneda === 'USD' ? '$' : 'Bs') + (sujeto ? ' · +IGTF ' + C.cfgIgtf(S.negocio).pct + '%' : '') + '</span></div>' +
         '<div class="fp-in"><input class="input" data-monto inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Monto en ' + esc(M.nombre) + '">' +
         '<button type="button" class="btn mini" data-todo>Todo</button></div>' +
-        (M.ref ? '<input class="input fp-ref" data-ref placeholder="Referencia (últimos dígitos)" maxlength="30" aria-label="Referencia de ' + esc(M.nombre) + '" hidden>' : '') +
+        (M.ref ? '<input class="input fp-ref" data-ref placeholder="N° de referencia del comprobante (opcional)" maxlength="30" aria-label="Referencia de ' + esc(M.nombre) + '" hidden>' : '') +
         '</div>'
       );
     }).join('');

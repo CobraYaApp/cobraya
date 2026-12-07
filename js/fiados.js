@@ -184,6 +184,7 @@
         };
       })
     });
+    if (TC.extras) texto += TC.extras.promesaTexto(c);
     var tel = U.normTel(c.telefono, D().negocio.pais_cc);
     return { texto: texto, tel: tel, url: U.waLink(tel, texto) };
   }

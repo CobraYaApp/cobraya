@@ -135,6 +135,11 @@
       nota: String(o.nota || '').trim(),
       device_id: D().meta.device_id
     };
+    var caj = TC.extras && TC.extras.cajeroActual();
+    if (caj) {
+      venta.cajero_id = caj.id;
+      venta.cajero_nombre = caj.nombre;
+    }
     D().ventas.push(venta);
 
     // Inventario (solo productos que controlan stock)

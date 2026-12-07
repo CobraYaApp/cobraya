@@ -84,11 +84,13 @@
         '<label class="campo"><span>Alícuota (%)</span><input class="input" id="in-igtf-pct" inputmode="decimal" maxlength="5" value="' + esc(TC.ui.numInput(n.igtf_pct)) + '"></label>' +
         '<div class="etq">Métodos que causan IGTF</div><div class="checks">' + metodosIgtf + '</div></div>' +
         '<label class="campo"><span>Tema</span><select class="input" id="sel-tema"><option value="oscuro"' + (n.tema === 'oscuro' ? ' selected' : '') + '>Oscuro (ahorra batería)</option><option value="claro"' + (n.tema === 'claro' ? ' selected' : '') + '>Claro (para sol directo)</option></select></label>') +
+      (TC.extras ? seccion('numeros', '📈 Mi negocio en números', TC.extras.htmlNumeros()) + seccion('cajeros', '👥 Cajeros (varios empleados)', TC.extras.htmlCajeros()) : '') +
       seccion('catalogo', '📦 Catálogo express (' + prods.length + ')',
         cat + '<button type="button" class="btn sec" data-act="nuevo-prod">+ Agregar producto</button>') +
       seccion('pedido', '🔗 Link de pedido para Instagram / WhatsApp',
         '<p class="nota">Genera un link con tu catálogo y precios en $ (con conversión a Bs en vivo). Tus clientes arman el pedido y te llega por WhatsApp. El link es una foto de tu catálogo de hoy: si cambias precios, genera uno nuevo.</p>' +
         '<button type="button" class="btn sec" data-act="gen-link"' + (prods.some(function (p) { return p.activo !== false; }) ? '' : ' disabled') + '>Generar mi link</button>') +
+      (TC.nube && TC.nube.htmlNube() ? seccion('nube', '☁️ Copia en la nube', TC.nube.htmlNube()) : '') +
       seccion('respaldo', '💾 Respaldo de tus datos',
         '<p class="nota">Tus ventas viven <b>solo en este teléfono</b>. Descarga un respaldo cada semana y antes de cambiar de teléfono o borrar datos del navegador.</p>' +
         '<div class="grid2"><button type="button" class="btn sec" data-act="bk-bajar">⬇️ Descargar respaldo</button><button type="button" class="btn sec" data-act="bk-compartir">📤 Compartir respaldo</button>' +
@@ -121,13 +123,14 @@
         '<label class="campo"><span>Costo en $ (para ganancia)</span><input class="input" id="pe-costo" inputmode="decimal" placeholder="opcional" value="' + esc(p && p.costo_usd != null ? TC.ui.numInput(p.costo_usd) : '') + '"></label></div>' +
         '<label class="check"><input type="checkbox" id="pe-ctl"' + (p && p.controla_stock ? ' checked' : '') + '> Controlar inventario</label>' +
         '<label class="campo" id="pe-stock-w"' + (p && p.controla_stock ? '' : ' hidden') + '><span>Existencia actual</span><input class="input" id="pe-stock" inputmode="decimal" value="' + esc(p ? TC.ui.numInput(p.stock || 0) : '') + '"></label>' +
+        '<label class="campo" id="pe-min-w"' + (p && p.controla_stock ? '' : ' hidden') + '><span>Avisarme cuando queden (o menos)</span><input class="input" id="pe-min" inputmode="decimal" placeholder="2" value="' + esc(p && p.stock_min != null ? TC.ui.numInput(p.stock_min) : '') + '"></label>' +
         '<label class="check"><input type="checkbox" id="pe-act"' + (!p || p.activo !== false ? ' checked' : '') + '> Visible en el catálogo de Cobrar</label>' +
         '<button type="button" class="btn pri grande" data-guardar>Guardar</button>' +
         (p ? '<button type="button" class="btn peligro" data-borrar>Eliminar producto</button>' : '')
     });
     var el = sh.el;
     el.addEventListener('change', function (e) {
-      if (e.target.id === 'pe-ctl') $('#pe-stock-w', el).hidden = !e.target.checked;
+      if (e.target.id === 'pe-ctl') { $('#pe-stock-w', el).hidden = !e.target.checked; $('#pe-min-w', el).hidden = !e.target.checked; }
     });
     el.addEventListener('click', function (e) {
       if (e.target.closest('[data-guardar]')) {
@@ -141,6 +144,7 @@
           precio_usd: precio,
           costo_usd: costoTxt === '' ? null : U.round2(U.parseNum(costoTxt)),
           controla_stock: $('#pe-ctl', el).checked,
+          stock_min: $('#pe-ctl', el).checked && $('#pe-min', el).value.trim() !== '' ? U.parseNum($('#pe-min', el).value) : null,
           stock: $('#pe-ctl', el).checked ? U.parseNum($('#pe-stock', el).value) : p ? p.stock || 0 : 0,
           activo: $('#pe-act', el).checked
         };
@@ -245,6 +249,7 @@
   function onChange(e) {
     var t = e.target;
     if (TC.datos && TC.datos.alCambiar(e, cont)) return;
+    if (TC.nube && TC.nube.alCambiar(e)) return;
     if (t.id === 'chk-igtf') {
       S().negocio.igtf_activo = t.checked;
       $('#igtf-det', cont).hidden = !t.checked;
@@ -271,6 +276,7 @@
   }
 
   function onClick(e) {
+    if (TC.nube && TC.nube.alClick(e, cont)) return;
     var d = e.target.closest('summary');
     if (d) {
       var det = d.parentNode;

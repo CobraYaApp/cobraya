@@ -359,6 +359,7 @@
     pedirTerminos();
     if (TC.datos) {
       TC.datos.iniciar();
+      if (TC.nube) TC.nube.iniciar();
       setTimeout(TC.datos.primeraVez, 2500);
     }
   }

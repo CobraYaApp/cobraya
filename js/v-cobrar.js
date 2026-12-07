@@ -75,6 +75,7 @@
       (nuevo
         ? '<section class="card bienvenida"><b>¡Bienvenido a CobraYa!</b><p>Configura el nombre de tu negocio y tus datos de Pago Móvil para que salgan en cada ticket.</p><div class="acciones"><button type="button" class="btn pri" data-act="guia">¿Para qué sirve? Ver guía</button><button type="button" class="btn sec" data-act="ir-negocio">Configurar mi negocio</button><button type="button" class="btn sec" data-act="demo">Ver con datos de ejemplo</button></div><p class="nota">Los datos de ejemplo se borran en Mi Negocio → Borrar todos los datos.</p></section>'
         : '') +
+      (TC.extras ? TC.extras.htmlCobrarTop() : '') +
       '<section class="card tarjeta-monto">' +
       '<label for="in-monto" class="etq">Monto a cobrar en dólares</label>' +
       '<div class="monto-fila"><span class="signo" aria-hidden="true">$</span><input id="in-monto" class="input-gigante" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(d.monto) + '"></div>' +
@@ -94,7 +95,7 @@
       '<section class="card" id="sec-carrito" hidden></section>' +
       '<section class="card totales" id="totales"></section>' +
       '<section class="card"><div class="etq">Método de pago</div><div class="metodos" id="metodos">' + metodos + '</div>' +
-      '<input id="in-ref" class="input" placeholder="Referencia / últimos 4–6 dígitos (opcional)" maxlength="30" autocomplete="off" value="' + esc(d.ref) + '" hidden>' +
+      '<label class="campo" id="w-ref" hidden><span id="lbl-ref">Número de referencia (opcional)</span><input id="in-ref" class="input" inputmode="numeric" placeholder="Ej: 4821" maxlength="30" autocomplete="off" value="' + esc(d.ref) + '"><small class="nota" id="ayuda-ref"></small></label>' +
       '</section>' +
       '<section class="card" id="sec-cliente">' +
       '<label class="etq" for="in-cliente" id="lbl-cliente">Cliente (opcional)</label>' +
@@ -155,7 +156,17 @@
 
     var M = C.METODOS[d.metodo];
     var ref = $('#in-ref', cont);
-    ref.hidden = !(M && M.ref);
+    $('#w-ref', cont).hidden = !(M && M.ref);
+    var AY = {
+      pago_movil: ['Referencia del Pago Móvil', 'Los últimos 4 a 6 números del comprobante que te muestra el cliente. Sirve para comprobar el pago en tu banco y sale en el ticket.'],
+      zelle: ['Código de confirmación de Zelle', 'El código o nombre del remitente que sale en el comprobante. Sirve para comprobar el pago.'],
+      usdt: ['ID de la transacción (TxID)', 'El código de la transferencia en Binance o tu billetera. Sirve para comprobar el pago.'],
+      punto: ['Número de aprobación del punto', 'El número que sale en el voucher del punto de venta.']
+    };
+    if (M && AY[d.metodo]) {
+      $('#lbl-ref', cont).textContent = AY[d.metodo][0] + ' (opcional)';
+      $('#ayuda-ref', cont).textContent = AY[d.metodo][1];
+    }
     var esFiado = d.metodo === 'fiado';
     $('#in-tel', cont).hidden = !esFiado;
     $('#lbl-cliente', cont).textContent = esFiado ? 'Cliente (obligatorio para fiar)' : 'Cliente (opcional)';

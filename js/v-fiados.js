@@ -29,6 +29,7 @@
       '<section class="card kpis dos">' +
       '<div><small>Por cobrar (anclado en $)</small><b class="ambar-t">' + U.usd(total) + '</b></div>' +
       '<div><small>Equivale hoy a</small><b>' + (tasa.valor > 0 ? U.bs(C.usdABs(total, tasa.valor)) : '—') + '</b></div></section>' +
+      (TC.extras ? TC.extras.htmlFiadosTop() : '') +
       '<div class="etq-fila"><span class="etq">Clientes con saldo</span><button type="button" class="link" data-act="nuevo-cliente">+ cliente</button></div>' +
       (ds.length
         ? '<div class="lista">' +
@@ -37,7 +38,7 @@
               var dias = Math.max(0, Math.round((new Date(hoy + 'T12:00:00') - new Date(x.desde + 'T12:00:00')) / 864e5));
               return (
                 '<button type="button" class="fila-venta" data-cli="' + esc(x.cliente.id) + '"><div class="fv-izq"><b>' + esc(x.cliente.nombre) + '</b>' +
-                '<small>' + x.ventas.length + (x.ventas.length === 1 ? ' deuda' : ' deudas') + ' · desde hace ' + dias + (dias === 1 ? ' día' : ' días') + '</small></div>' +
+                '<small>' + x.ventas.length + (x.ventas.length === 1 ? ' deuda' : ' deudas') + ' · desde hace ' + dias + (dias === 1 ? ' día' : ' días') + (TC.extras ? TC.extras.badgePromesa(x.cliente) : '') + '</small></div>' +
                 '<div class="fv-der"><b class="ambar-t">' + U.usd(x.saldoUsd) + '</b><small>' + (tasa.valor > 0 ? U.bs(C.usdABs(x.saldoUsd, tasa.valor)) : '') + '</small></div></button>'
               );
             })
@@ -61,6 +62,7 @@
         ? '<div class="acciones"><button type="button" class="btn pri" data-abonar>💵 Abonar</button><button type="button" class="btn sec" data-recordar>💬 Recordar pago</button></div>'
         : '<p class="vacio">Sin saldo pendiente.</p>') +
       '<button type="button" class="link centro" data-editar>Editar nombre / WhatsApp</button>' +
+      '<button type="button" class="link centro" data-x="promesa" data-id="' + esc(c.id) + '">📅 ' + (c.promesa ? 'Pagará el ' + esc(U.fmtDiaCorto(c.promesa)) + ' · cambiar' : 'Fecha prometida de pago') + '</button>' +
       (vs.length
         ? '<div class="etq">Deudas abiertas</div><div class="lista">' +
           vs.map(function (v) {
