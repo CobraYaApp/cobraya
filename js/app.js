@@ -357,6 +357,7 @@
     refrescarTasa(false);
     registrarSW();
     pedirTerminos();
+    if (TC.uso) TC.uso.iniciar();
     if (TC.datos) {
       TC.datos.iniciar();
       if (TC.nube) TC.nube.iniciar();

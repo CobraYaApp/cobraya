@@ -1,0 +1,54 @@
+/* Panel del dueño — móvil primero, oscuro, sin fuentes externas. */
+:root { --bg: #0b0f19; --card: #111827; --card2: #1a2335; --borde: #263145; --txt: #f9fafb; --sub: #9ca3af; --verde: #10b981; --verde-txt: #34d399; --ambar: #f59e0b; --ambar-txt: #fbbf24; --rojo-txt: #f87171; }
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--txt); font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+.panel { max-width: 760px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(32px + env(safe-area-inset-bottom, 0px)); }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 17px; margin: 0 0 10px; }
+h3 { font-size: 13px; margin: 14px 0 4px; color: var(--sub); font-weight: 600; }
+small { display: block; color: var(--sub); font-size: 12px; }
+.sub, .vacio, .pie, .cargando { color: var(--sub); font-size: 14px; }
+.pie { margin: 16px 4px 0; font-size: 12px; }
+.cargando { text-align: center; padding: 24px 0; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.acc { display: flex; gap: 6px; }
+.chip { background: var(--card2); color: var(--txt); border: 1px solid var(--borde); border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+.tabs { display: flex; gap: 6px; margin: 0 0 12px; }
+.tab { flex: 1; background: var(--card); color: var(--sub); border: 1px solid var(--borde); border-radius: 10px; padding: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.tab.on { background: var(--verde); color: #04130d; border-color: var(--verde); }
+.tabs.mini { margin-bottom: 8px; }
+.tabs.mini .tab { padding: 7px; font-size: 13px; }
+.card { background: var(--card); border: 1px solid var(--borde); border-radius: 14px; padding: 14px; margin: 0 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.kpi { background: var(--card2); border-radius: 10px; padding: 10px; }
+.kpi b { display: block; font-size: 24px; line-height: 1.1; color: var(--verde-txt); }
+.kpi span { font-size: 13px; color: var(--txt); }
+.kpi small { margin-top: 2px; }
+.graf { width: 100%; height: auto; display: block; }
+.graf text { fill: var(--sub); font-size: 9px; }
+.g-verde rect { fill: var(--verde); }
+.g-ambar rect { fill: var(--ambar); }
+.barras { list-style: none; margin: 0; padding: 0; }
+.barras li { margin: 0 0 10px; }
+.fila { display: flex; justify-content: space-between; font-size: 14px; }
+.pista { height: 8px; background: var(--card2); border-radius: 4px; overflow: hidden; margin: 3px 0 1px; }
+.pista i { display: block; height: 100%; background: var(--verde); border-radius: 4px; }
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--borde); }
+.lista li:first-child { border-top: 0; }
+.lista b { font-size: 14px; word-break: break-all; }
+.wa { background: var(--verde); color: #04130d; text-decoration: none; font-weight: 700; font-size: 13px; padding: 8px 12px; border-radius: 10px; white-space: nowrap; }
+.sin { color: var(--sub); font-size: 12px; }
+.tabla-w { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--sub); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--borde); }
+td { padding: 7px 4px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+td b { word-break: break-all; font-size: 13px; }
+.login { margin-top: 12vh; }
+.login label { display: block; margin: 12px 0 0; font-size: 14px; color: var(--sub); }
+.login input { display: block; width: 100%; margin-top: 4px; padding: 12px; font-size: 16px; color: var(--txt); background: var(--card2); border: 1px solid var(--borde); border-radius: 10px; }
+.btn { width: 100%; margin-top: 16px; padding: 14px; font-size: 16px; font-weight: 700; color: #04130d; background: var(--verde); border: 0; border-radius: 12px; cursor: pointer; }
+.btn:disabled { opacity: 0.6; }
+.err { color: var(--rojo-txt); font-size: 14px; margin: 10px 0 0; }
+[hidden] { display: none !important; }

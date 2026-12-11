@@ -9,6 +9,6 @@ window.APP_CONFIG = {
   trialDias: 30, // días de prueba gratis
   precio: 5, // US$ por mes del plan
   whatsapp: '573157876997', // WhatsApp (con código de país, sin +) donde te escriben para activar el plan
-  terminosV: '1.4',
+  terminosV: '1.5',
   terminosKey: 'cobraya-terminos'
 };

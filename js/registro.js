@@ -8,7 +8,7 @@
   var SUPABASE_URL = 'https://gfquninofkgzofyqjsgx.supabase.co'; // Ej: https://abcd1234.supabase.co  (déjalo vacío para usar solo WhatsApp)
   var SUPABASE_KEY = 'sb_publishable_90U1LHG04umILAUi-YxtHQ_H7tXWGp7'; // clave "anon public" (segura de publicar: la tabla solo permite insertar)
   var PRODUCTO = 'cobraya';
-  var TERMINOS_V = '1.4'; // súbela cuando cambies terminos.html de forma importante
+  var TERMINOS_V = '1.5'; // súbela cuando cambies terminos.html de forma importante
 
   var f = document.getElementById('f-registro');
   if (!f) return;

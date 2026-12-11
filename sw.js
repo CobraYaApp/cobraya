@@ -5,7 +5,7 @@
  *
  * IMPORTANTE: cada vez que cambies cualquier archivo de la app, sube el número de VERSION.
  */
-const VERSION = 'cobraya-v1.8.1';
+const VERSION = 'cobraya-v1.9.0';
 const SHELL = [
   './',
   'index.html',
@@ -28,6 +28,7 @@ const SHELL = [
   'js/auth.js',
   'js/plan.js',
   'js/datos.js',
+  'js/uso.js',
   'js/extras.js',
   'js/nube.js',
   'js/guia.js',
@@ -66,6 +67,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // API de tasas y WhatsApp: directo a la red
+  if (url.pathname.endsWith('/panel.html') || url.pathname.endsWith('/js/panel.js') || url.pathname.endsWith('/css/panel.css')) return; // panel del dueño: siempre en vivo, nunca en caché
 
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {

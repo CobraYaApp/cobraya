@@ -35,6 +35,12 @@ También abre con doble clic en `index.html` (la instalación como app y el modo
 2. El plan gratis **pausa el proyecto tras ~7 días de poca actividad**. Agrega en GitHub los secrets `SUPABASE_URL` y `SUPABASE_ANON_KEY`; el workflow `.github/workflows/keepalive.yml` lo despierta cada 3 días. UptimeRobot sobre el sitio de Render **no** evita la pausa de Supabase.
 3. Las licencias las asignas tú (SQL Editor); los clientes solo pueden leerlas.
 
+## Panel del dueño y resumen por Telegram (v1.9)
+- **Panel:** `https://<tu-sitio>/panel.html`. Entras con la cuenta de administrador (la que esté en la tabla `admins`). Muestra cuentas, activos hoy/7/30 días, retorno, ventas, funciones más usadas, alertas con botón de WhatsApp y la lista de cuentas. Solo lectura. No se guarda en caché ni aparece en buscadores.
+- **SQL (Supabase → SQL Editor), en este orden:** `capas.sql`, `licencias.sql`, `panel.sql` (o el archivo único `actualizacion-panel.sql`) y después, opcional, `telegram.sql` (antes cambia `TU_TOKEN` y `TU_CHAT_ID`; los pasos están al inicio del archivo). Todos son seguros de repetir.
+- **Qué se mide:** (1) fecha en que cada cuenta abre la app (para el servicio, sin permiso aparte, está en los términos 3 b1); (2) con el permiso «Mis datos» versión 1.5: totales diarios y cuántas veces se usa cada función. Nunca nombres, teléfonos, productos ni montos por venta. Retirar el permiso borra lo enviado.
+- **Dar acceso a otro administrador:** `insert into admins (user_id) select id from auth.users where email = 'otro@correo.com' on conflict do nothing;`
+
 ## Pruebas
 
 ```bash

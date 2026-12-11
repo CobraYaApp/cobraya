@@ -32,9 +32,9 @@
     try {
       var c = JSON.parse(localStorage.getItem(KL) || 'null');
       var s = TC.auth && TC.auth.sesion();
-      return c && s && c.uid === s.user.id ? c : { uid: s ? s.user.id : '', compartir: false, ofertas: false, decidido: false, enviado: '' };
+      return c && s && c.uid === s.user.id ? c : { uid: s ? s.user.id : '', compartir: false, ofertas: false, decidido: false, enviado: '', version: '' };
     } catch (e) {
-      return { uid: '', compartir: false, ofertas: false, decidido: false, enviado: '' };
+      return { uid: '', compartir: false, ofertas: false, decidido: false, enviado: '', version: '' };
     }
   }
   function guardar(c) {
@@ -125,9 +125,13 @@
         c.compartir = !!compartir;
         c.ofertas = !!ofertas && !!compartir;
         c.decidido = true;
+        c.version = VER;
         if (!compartir) c.enviado = '';
         guardar(c);
-        if (compartir) sync(true);
+        if (compartir) {
+          sync(true);
+          if (TC.uso) TC.uso.sync(true);
+        }
       }
       return r;
     });
@@ -169,9 +173,13 @@
       c.compartir = !!r.j.compartir_datos;
       c.ofertas = !!r.j.ofertas;
       c.decidido = !!r.j.decidido;
+      c.version = String(r.j.version || '');
       if (!c.compartir) c.enviado = '';
       guardar(c);
-      if (c.compartir) sync(false);
+      if (c.compartir) {
+        sync(false);
+        if (TC.uso) TC.uso.sync(false);
+      }
     });
   }
 
@@ -180,7 +188,7 @@
     if (!activo()) return '';
     var c = leer();
     return (
-      '<p class="nota">Es <b>opcional</b>. Si quieres, CobraYa puede enviar un resumen diario con <b>solo totales</b> (cuántas ventas, cuánto vendiste en US$, fiado y abonos). ' +
+      '<p class="nota">Es <b>opcional</b>. Si quieres, CobraYa puede enviar un resumen diario con <b>solo totales</b> (cuántas ventas, cuánto vendiste en US$, fiado y abonos) y <b>cuántas veces usas cada función</b> (por ejemplo, cuántas veces cobras), para mejorar la app. ' +
       '<b>Nunca</b> se envían nombres ni teléfonos de tus clientes, ni tus productos. Sirve para que, con el tiempo, puedas acceder a ofertas y servicios financieros hechos para tu negocio.</p>' +
       '<label class="check grande"><input type="checkbox" id="chk-dat-comp"' + (c.compartir ? ' checked' : '') + '> <span>Compartir mi resumen diario</span></label>' +
       '<label class="check grande"><input type="checkbox" id="chk-dat-ofe"' + (c.ofertas ? ' checked' : '') + (c.compartir ? '' : ' disabled') + '> <span>Permitir que aliados financieros (bancos, microcréditos, seguros) me contacten con ofertas</span></label>' +
@@ -216,9 +224,50 @@
     return true;
   }
 
+  /* ---------- aviso de cambio: ahora también se cuenta el uso de funciones (neutral) ---------- */
+  function versionOk(v) {
+    return !!TC.uso && TC.uso.versionOk(v);
+  }
+  function actualizar() {
+    var KV = KVISTO + '-' + VER;
+    try {
+      if (localStorage.getItem(KV)) return false;
+    } catch (e) {
+      return false;
+    }
+    var c = leer();
+    if (!c.decidido || !c.compartir || versionOk(c.version)) return false;
+    if (document.querySelector('.sheet-fondo, .auth')) return false;
+    var sh = TC.ui.abrirSheet({
+      titulo: 'Cambio en "Mis datos"',
+      cerrable: false,
+      html:
+        '<p class="texto">Tú ya compartes un resumen de totales. Ahora, además, CobraYa contaría <b>cuántas veces usas cada función</b> (por ejemplo, cuántas veces cobras o abres Fiados) para saber qué mejorar.</p>' +
+        '<p class="nota">Solo se envía el nombre de la función y cuántas veces. <b>Nunca</b> nombres, teléfonos, productos ni montos. Puedes quitarlo cuando quieras en <b>Mi Negocio → Mis datos</b>. Si prefieres no aceptar este cambio, dejaremos de recibir tu resumen y <b>se borra lo ya enviado</b>.</p>' +
+        '<div class="grid2"><button type="button" class="btn sec grande" id="dat-act-no">No compartir nada</button><button type="button" class="btn sec grande" id="dat-act-si">Aceptar el cambio</button></div>'
+    });
+    var x = sh.fondo && sh.fondo.querySelector('[data-cerrar]');
+    if (x) x.hidden = true;
+    function fin(acepta) {
+      try {
+        localStorage.setItem(KV, '1');
+      } catch (e) {}
+      sh.cerrar();
+      fijar(acepta, acepta ? c.ofertas : false);
+    }
+    sh.el.querySelector('#dat-act-no').addEventListener('click', function () {
+      fin(false);
+    });
+    sh.el.querySelector('#dat-act-si').addEventListener('click', function () {
+      fin(true);
+    });
+    return true;
+  }
+
   /* ---------- pregunta única (neutral: Sí y No pesan igual) ---------- */
   function primeraVez() {
     if (!activo()) return;
+    if (actualizar()) return;
     try {
       if (localStorage.getItem(KVISTO) || !localStorage.getItem(APP + '-guia')) return;
     } catch (e) {
@@ -231,7 +280,7 @@
       titulo: '¿Compartir un resumen de tu negocio?',
       cerrable: false,
       html:
-        '<p class="texto">CobraYa puede enviar cada día un resumen con <b>solo totales</b>: cuántas ventas hiciste, cuánto vendiste en US$, y fiados y abonos.</p>' +
+        '<p class="texto">CobraYa puede enviar cada día un resumen con <b>solo totales</b>: cuántas ventas hiciste, cuánto vendiste en US$, y fiados y abonos. También cuenta <b>cuántas veces usas cada función</b>, para mejorar la app.</p>' +
         '<p class="nota">No enviamos nombres ni teléfonos de tus clientes ni tus productos. Sirve para que, con el tiempo, puedas recibir ofertas financieras hechas para ti. Es opcional, y lo cambias o lo quitas cuando quieras en <b>Mi Negocio → Mis datos</b>.</p>' +
         '<div class="grid2"><button type="button" class="btn sec grande" id="dat-no">No, gracias</button><button type="button" class="btn sec grande" id="dat-si">Sí, compartir</button></div>'
     });
@@ -255,5 +304,5 @@
     void realCerrar;
   }
 
-  TC.datos = { calcular: calcular, htmlDatos: htmlDatos, alCambiar: alCambiar, fijar: fijar, sync: sync, iniciar: iniciar, primeraVez: primeraVez, leer: leer };
+  TC.datos = { rpc: rpc, actualizar: actualizar, calcular: calcular, htmlDatos: htmlDatos, alCambiar: alCambiar, fijar: fijar, sync: sync, iniciar: iniciar, primeraVez: primeraVez, leer: leer };
 })();
