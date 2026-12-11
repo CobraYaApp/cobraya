@@ -107,7 +107,7 @@
     obj[nombre] = w;
   }
   var TABS = { cobrar: 'v_cobrar', caja: 'v_caja', fiados: 'v_fiados', negocio: 'v_negocio' };
-  var XS = { 'pedir-pago': 'pedir_pago', cajero: 'cajero', stock: 'stock', promesa: 'promesa' };
+  var XS = { 'pedir-pago': 'pedir_pago', cajero: 'cajero', stock: 'stock', promesa: 'promesa', billete: 'vuelto_billete', comprobante: 'comprobante' };
 
   function alClick(e) {
     var t = e.target && e.target.closest ? e.target : null;
@@ -126,6 +126,10 @@
     listo = true;
     envolver(TC.caja, 'registrarVenta', function (v) {
       contar(v && v.estado === 'fiada' ? 'venta_fiada' : 'venta');
+      if (v && v.descuento_usd > 0) contar('precio_dual');
+      if (v && v.credito_generado_usd > 0) contar('vuelto_credito');
+      if (v && v.credito_aplicado_usd > 0) contar('usa_credito');
+      if (v && (v.pagos || []).some(function (p) { return p.tipo === 'vuelto' && p.metodo === 'pago_movil'; })) contar('vuelto_pm');
     });
     envolver(TC.caja, 'anularVenta', function () {
       contar('anulacion');

@@ -33,6 +33,8 @@
         igtf_activo: false, // solo si el SENIAT te notificó como Sujeto Pasivo Especial
         igtf_pct: 3,
         igtf_metodos: ['efectivo_usd', 'zelle', 'usdt'],
+        dual_activo: false, // precio dual: descuento si el cliente paga en divisa (efectivo $, Zelle, USDT)
+        dual_pct: 10,
         tema: 'oscuro'
       },
       tasas: { bcv: null, paralelo: null }, // {valor, fecha_api, obtenido, pendiente?}

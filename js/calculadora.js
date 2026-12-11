@@ -125,12 +125,14 @@
     return m.moneda === 'USD' ? round2(falta) : round2(falta * tasa);
   }
 
-  // Líneas de vuelto (negativas) para el libro de caja.
+  // Línea de vuelto (negativa) para el libro de caja. Métodos: efectivo_bs, efectivo_usd o pago_movil
+  // (el comerciante envía el vuelto en Bs a la tasa del día). El "saldo a favor" no genera línea de caja.
   function lineaVuelto(vueltoUsd, metodoVuelto, tasa) {
     if (!(vueltoUsd > 0)) return null;
-    var enUsd = metodoVuelto === 'efectivo_usd';
+    var m = metodoVuelto === 'efectivo_usd' ? 'efectivo_usd' : metodoVuelto === 'pago_movil' ? 'pago_movil' : 'efectivo_bs';
+    var enUsd = m === 'efectivo_usd';
     return {
-      metodo: enUsd ? 'efectivo_usd' : 'efectivo_bs',
+      metodo: m,
       moneda: enUsd ? 'USD' : 'VES',
       monto: -(enUsd ? round2(vueltoUsd) : round2(vueltoUsd * tasa)),
       usd: -round2(vueltoUsd),
@@ -162,11 +164,17 @@
   /**
    * @param {object} o {neg, items, subtotalUsd, igtfUsd, tasa, etiquetaTasa, fecha(iso), pagos?, modo:'cotizacion'|'recibo', cliente?, saldoUsd?}
    */
+  function numComprobante(n) {
+    var t = String(Math.floor(Number(n) || 0));
+    return t.length >= 6 ? t : ('000000' + t).slice(-6);
+  }
+
   function ticketTexto(o) {
     var neg = o.neg || {};
     var L = [];
     L.push('🧾 *' + (neg.nombre || 'Mi Negocio').toUpperCase() + '*');
     if (neg.rif) L.push('RIF/CI: ' + neg.rif);
+    if (o.numero) L.push('Comprobante N° ' + numComprobante(o.numero));
     L.push('📅 ' + U.fmtFechaHora(o.fecha || new Date().toISOString()));
     if (o.cliente) L.push('👤 ' + o.cliente);
     L.push('');
@@ -174,9 +182,10 @@
       L.push(lineaItem(it));
     });
     L.push('──────────────');
-    if (o.igtfUsd > 0) {
-      L.push('Subtotal: ' + U.usd(o.subtotalUsd));
-      L.push('IGTF ' + U.fmt(o.igtfPct != null ? o.igtfPct : 3, 0) + '%: ' + U.usd(o.igtfUsd));
+    if (o.igtfUsd > 0 || o.descuentoUsd > 0) {
+      L.push('Subtotal: ' + U.usd(round2(o.subtotalUsd + (o.descuentoUsd || 0))));
+      if (o.descuentoUsd > 0) L.push('Descuento por pagar en divisa' + (o.descuentoPct ? ' (' + U.fmt(o.descuentoPct, 0) + '%)' : '') + ': -' + U.usd(o.descuentoUsd));
+      if (o.igtfUsd > 0) L.push('IGTF ' + U.fmt(o.igtfPct != null ? o.igtfPct : 3, 0) + '%: ' + U.usd(o.igtfUsd));
     }
     var totalUsd = round2(o.subtotalUsd + (o.igtfUsd || 0));
     L.push('*TOTAL: ' + U.usd(totalUsd) + '*');
@@ -185,6 +194,7 @@
 
     if (o.modo === 'recibo') {
       L.push('');
+      if (o.creditoAplicadoUsd > 0) L.push('💰 Saldo a favor aplicado: -' + U.usd(o.creditoAplicadoUsd));
       var cobros = (o.pagos || []).filter(function (p) {
         return p.tipo !== 'vuelto';
       });
@@ -199,12 +209,18 @@
         })
         .forEach(function (p) {
           var monto = p.moneda === 'USD' ? U.usd(-p.monto) : U.bs(-p.monto);
-          L.push('↩️ Vuelto: ' + monto);
+          L.push('↩️ Vuelto' + (p.metodo === 'pago_movil' ? ' por Pago Móvil' : '') + ': ' + monto);
         });
+      if (o.creditoGeneradoUsd > 0) {
+        L.push('💰 *Saldo a favor para tu próxima compra: ' + U.usd(o.creditoGeneradoUsd) + '*');
+      }
       if (o.saldoUsd > 0) {
         L.push('⚠️ *Saldo pendiente (fiado): ' + U.usd(o.saldoUsd) + '* (≈ ' + U.bs(usdABs(o.saldoUsd, o.tasa)) + ')');
       }
     } else {
+      if (o.dual && o.dual.usd > 0) {
+        L.push('💵 *Pagando en divisa (efectivo $, Zelle, USDT): ' + U.usd(o.dual.usd) + '* (-' + U.fmt(o.dual.pct, 0) + '%)');
+      }
       var dp = lineasDatosPago(neg);
       if (dp.length) {
         L.push('');
@@ -216,7 +232,7 @@
     }
     L.push('');
     L.push(neg.pie_ticket || '¡Gracias por su compra!');
-    L.push('_Documento no fiscal_');
+    L.push(o.modo === 'recibo' ? '_Comprobante de venta · Documento no fiscal (no es factura)_' : '_Documento no fiscal_');
     return L.join('\n');
   }
 
@@ -256,6 +272,7 @@
     sugerir: sugerir,
     lineaVuelto: lineaVuelto,
     ticketTexto: ticketTexto,
+    numComprobante: numComprobante,
     recordatorioTexto: recordatorioTexto,
     lineasDatosPago: lineasDatosPago
   };

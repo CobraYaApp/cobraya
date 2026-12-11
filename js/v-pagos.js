@@ -12,7 +12,9 @@
 
   /**
    * @param {object} op {
-   *   titulo, etiqueta, subUsd, permiteFiado, textoOk,
+   *   titulo, etiqueta, subUsd (subtotal de lista), permiteFiado, textoOk,
+   *   dualPct? (precio dual: casilla para descontar por pago en divisa), dualInicial?, creditoUsd? (saldo a favor aplicable),
+   *   permiteCredito? (ofrece dejar el vuelto como saldo a favor),
    *   preset: [{metodo, monto, ref}], clienteNombre?, clienteTel?,
    *   onOk(datos): se ejecuta al confirmar; si lanza Error la hoja queda abierta y se muestra el mensaje
    * }
@@ -38,17 +40,24 @@
     }).join('');
 
     var html =
-      '<div class="mx-total"><span>' + esc(op.etiqueta || 'Total') + '</span><b>' + U.usd(op.subUsd) + '</b><small>≈ ' + U.bs(C.usdABs(op.subUsd, tasa.valor)) + ' · tasa ' + esc(tasa.etiqueta) + ' ' + U.fmt(tasa.valor, 4) + '</small></div>' +
+      '<div class="mx-total"><span>' + esc(op.etiqueta || 'Total') + '</span><b id="mx-tot-usd"></b><small id="mx-tot-bs"></small></div>' +
+      (op.dualPct > 0
+        ? '<label class="check grande dual-chk"><input type="checkbox" id="mx-dual"' + (op.dualInicial ? ' checked' : '') + '> 💵 Paga todo en divisa: descuento de ' + U.fmt(op.dualPct, 0) + '%</label>'
+        : '') +
+      (op.creditoUsd > 0 ? '<div class="rm-fila"><span>💰 Saldo a favor aplicado</span><b id="mx-cred"></b></div>' : '') +
       filas +
       '<div class="resumen-mixto">' +
       '<div class="rm-fila" id="mx-igtf-fila" hidden><span>IGTF ' + cfg.pct + '%</span><b id="mx-igtf"></b></div>' +
       '<div class="rm-fila"><span>Recibido</span><b id="mx-rec">$0,00</b></div>' +
       '<div class="rm-estado" id="mx-estado" role="status"></div></div>' +
-      '<div id="mx-vuelto" class="vuelto" hidden><span>Dar el vuelto en:</span>' +
-      '<label><input type="radio" name="mx-vm" value="efectivo_bs" checked> Bs</label>' +
-      '<label><input type="radio" name="mx-vm" value="efectivo_usd"> $</label></div>' +
+      '<div id="mx-vuelto" class="vuelto vuelto-op" hidden><span>Dar el vuelto en:</span>' +
+      '<label><input type="radio" name="mx-vm" value="efectivo_bs" checked> 💴 Efectivo Bs <small id="mx-v-bs"></small></label>' +
+      '<label><input type="radio" name="mx-vm" value="efectivo_usd"> 💵 Efectivo $ <small id="mx-v-usd"></small></label>' +
+      '<label><input type="radio" name="mx-vm" value="pago_movil"> 📱 Pago Móvil (lo envío yo) <small id="mx-v-pm"></small></label>' +
+      (op.permiteCredito ? '<label><input type="radio" name="mx-vm" value="credito"> 💰 Saldo a favor para su próxima compra <small id="mx-v-cr"></small></label>' : '') +
+      '</div>' +
       (op.permiteFiado
-        ? '<div id="mx-cliente" class="card-int" hidden><div class="etq">Cliente (queda fiado)</div>' +
+        ? '<div id="mx-cliente" class="card-int" hidden><div class="etq" id="mx-cli-etq">Cliente (queda fiado)</div>' +
           '<input class="input" id="mx-cli" list="dl-clientes" placeholder="Nombre del cliente" autocomplete="off" maxlength="60">' +
           '<input class="input" id="mx-tel" inputmode="tel" placeholder="WhatsApp del cliente (opcional)" autocomplete="off" maxlength="20"></div>'
         : '') +
@@ -56,6 +65,15 @@
 
     var sh = TC.ui.abrirSheet({ titulo: op.titulo || 'Cobro', html: html });
     var el = sh.el;
+
+    // Subtotal efectivo: lista − descuento por divisa (si la casilla está marcada) − saldo a favor.
+    function efectivo() {
+      var chk = $('#mx-dual', el);
+      var desc = op.dualPct > 0 && chk && chk.checked ? U.round2((op.subUsd * op.dualPct) / 100) : 0;
+      var neto = U.round2(op.subUsd - desc);
+      var cr = op.creditoUsd > 0 ? U.round2(Math.min(op.creditoUsd, neto)) : 0;
+      return { sub: U.round2(neto - cr), desc: desc, credito: cr, pct: desc > 0 ? op.dualPct : 0 };
+    }
 
     function leer() {
       return TC.ui.$$('.fila-pago', el).map(function (f) {
@@ -70,13 +88,22 @@
       if (r) r.hidden = !(monto > 0);
     }
 
+    function vmSel() {
+      var r = el.querySelector('input[name="mx-vm"]:checked');
+      return r ? r.value : 'efectivo_bs';
+    }
+
     function recalcular() {
       var pagos = leer();
       TC.ui.$$('.fila-pago', el).forEach(function (f, i) {
         var r = $('[data-ref]', f);
         if (r) r.hidden = !(pagos[i].monto > 0);
       });
-      var res = C.resolver(op.subUsd, pagos, tasa.valor, cfg);
+      var ef = efectivo();
+      var res = C.resolver(ef.sub, pagos, tasa.valor, cfg);
+      $('#mx-tot-usd', el).textContent = U.usd(ef.sub);
+      $('#mx-tot-bs', el).textContent = '≈ ' + U.bs(C.usdABs(ef.sub, tasa.valor)) + ' · tasa ' + tasa.etiqueta + ' ' + U.fmt(tasa.valor, 4) + (ef.desc > 0 ? ' · incluye -' + U.usd(ef.desc) + ' por divisa' : '');
+      if ($('#mx-cred', el)) $('#mx-cred', el).textContent = '-' + U.usd(ef.credito);
       var hayLineas = res.lineas.length > 0;
       $('#mx-igtf-fila', el).hidden = !(res.igtfUsd > 0);
       $('#mx-igtf', el).textContent = U.usd(res.igtfUsd);
@@ -86,17 +113,25 @@
       var vuelto = $('#mx-vuelto', el);
       var cli = $('#mx-cliente', el);
       vuelto.hidden = !(res.vueltoUsd > 0);
+      if (res.vueltoUsd > 0) {
+        $('#mx-v-bs', el).textContent = U.bs(C.usdABs(res.vueltoUsd, tasa.valor));
+        $('#mx-v-usd', el).textContent = U.usd(res.vueltoUsd);
+        $('#mx-v-pm', el).textContent = U.bs(C.usdABs(res.vueltoUsd, tasa.valor));
+        if ($('#mx-v-cr', el)) $('#mx-v-cr', el).textContent = U.usd(res.vueltoUsd);
+      }
       est.className = 'rm-estado';
       if (res.pendienteUsd > 0) {
         est.classList.add('ambar');
         est.textContent = (op.permiteFiado ? 'Falta ' : 'Quedará pendiente ') + U.usd(res.pendienteUsd) + ' (≈ ' + U.bs(C.usdABs(res.pendienteUsd, tasa.valor)) + ')';
         if (cli) cli.hidden = false;
+        if (cli) $('#mx-cli-etq', el).textContent = 'Cliente (queda fiado)';
         if (op.permiteFiado) ok.textContent = hayLineas ? 'Registrar y dejar ' + U.usd(res.pendienteUsd) + ' fiado' : 'Dejar todo fiado (' + U.usd(res.pendienteUsd) + ')';
         else ok.textContent = op.textoOk || 'Registrar';
       } else if (res.vueltoUsd > 0) {
         est.classList.add('azul');
         est.textContent = 'Vuelto: ' + U.usd(res.vueltoUsd) + ' (≈ ' + U.bs(C.usdABs(res.vueltoUsd, tasa.valor)) + ')';
-        if (cli) cli.hidden = true;
+        if (cli) cli.hidden = !(op.permiteCredito && vmSel() === 'credito');
+        if (cli) $('#mx-cli-etq', el).textContent = 'Cliente (queda con saldo a favor)';
         ok.textContent = op.textoOk || 'Registrar';
       } else {
         est.classList.add(hayLineas ? 'verde' : '');
@@ -118,7 +153,7 @@
         var otros = leer().filter(function (p) {
           return p.metodo !== m;
         });
-        fijar(m, C.sugerir(m, op.subUsd, otros, tasa.valor, cfg));
+        fijar(m, C.sugerir(m, efectivo().sub, otros, tasa.valor, cfg));
         recalcular();
         $('[data-monto]', fila).focus();
         return;
@@ -127,12 +162,14 @@
         var res = recalcular();
         var pagos = leer();
         var nombre = op.permiteFiado ? $('#mx-cli', el).value.trim() : '';
-        if (op.permiteFiado && res.pendienteUsd > 0 && !nombre) {
-          TC.util.toast('Escribe el nombre del cliente para dejarlo fiado', 'error');
+        var conCredito = op.permiteCredito && res.vueltoUsd > 0 && res.pendienteUsd === 0 && vmSel() === 'credito';
+        if (op.permiteFiado && (res.pendienteUsd > 0 || conCredito) && !nombre) {
+          TC.util.toast(conCredito ? 'Escribe el nombre del cliente para dejarle su saldo a favor' : 'Escribe el nombre del cliente para dejarlo fiado', 'error');
           $('#mx-cli', el).focus();
           return;
         }
         var vm = el.querySelector('input[name="mx-vm"]:checked');
+        var ef = efectivo();
         e.target.disabled = true;
         try {
           op.onOk({
@@ -140,6 +177,8 @@
             vueltoMetodo: vm ? vm.value : 'efectivo_bs',
             clienteNombre: nombre,
             clienteTel: op.permiteFiado ? $('#mx-tel', el).value.trim() : '',
+            descuentoPct: ef.pct,
+            creditoUsd: ef.credito,
             resultado: res
           });
           sh.cerrar();

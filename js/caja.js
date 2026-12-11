@@ -77,19 +77,45 @@
     );
   }
 
+  function creditoDe(clienteId) {
+    var c = D().clientes.filter(function (x) {
+      return x.id === clienteId;
+    })[0];
+    return c ? round2(Number(c.credito_usd) || 0) : 0;
+  }
+
+  function ajustarCredito(cliente, delta) {
+    cliente.credito_usd = Math.max(0, round2((Number(cliente.credito_usd) || 0) + delta));
+    if (cliente.credito_usd < C.TOLERANCIA) cliente.credito_usd = 0;
+  }
+
+  function siguienteNumero() {
+    var max = Number(D().meta.sec_venta) || 0;
+    D().ventas.forEach(function (v) {
+      if (v.numero > max) max = v.numero;
+    });
+    return max + 1;
+  }
+
   /**
-   * @param {object} o {items, montoLibre, concepto, clienteId, clienteNombre, pagos:[{metodo,monto,ref}], vueltoMetodo, nota}
+   * @param {object} o {items, montoLibre, concepto, clienteId, clienteNombre, pagos:[{metodo,monto,ref}],
+   *   vueltoMetodo ('efectivo_bs'|'efectivo_usd'|'pago_movil'|'credito'), nota,
+   *   descuentoPct (precio dual: descuento por pagar en divisa), creditoUsd (saldo a favor del cliente que se aplica)}
    * @returns la venta guardada
    */
   function registrarVenta(o) {
     var tasa = TC.tasa.actual();
     if (!(tasa.valor > 0)) throw new Error('Primero define la tasa del día (BCV, paralelo o manual).');
     var items = normalizarItems(o.items, o.montoLibre, o.concepto);
-    var subtotal = subtotalItems(items);
-    if (!(subtotal > 0)) throw new Error('Escribe un monto o agrega productos.');
+    var subtotalLista = subtotalItems(items);
+    if (!(subtotalLista > 0)) throw new Error('Escribe un monto o agrega productos.');
+
+    // Precio dual: descuento por pagar en divisa (solo si todos los cobros son en dólares; lo valida la pantalla)
+    var pct = Math.min(90, Math.max(0, Number(o.descuentoPct) || 0));
+    var descuento = pct > 0 ? round2((subtotalLista * pct) / 100) : 0;
+    var subtotal = round2(subtotalLista - descuento);
 
     var cfg = C.cfgIgtf(D().negocio);
-    var res = C.resolver(subtotal, o.pagos || [], tasa.valor, cfg);
     var cliente = null;
     if (o.clienteId) {
       cliente =
@@ -97,6 +123,15 @@
           return c.id === o.clienteId;
         })[0] || null;
     }
+
+    // Saldo a favor del cliente que se descuenta de esta venta
+    var credito = 0;
+    if (Number(o.creditoUsd) > 0) {
+      if (!cliente) throw new Error('Elige el cliente para usar su saldo a favor.');
+      credito = round2(Math.min(Number(o.creditoUsd), Number(cliente.credito_usd) || 0, subtotal));
+    }
+
+    var res = C.resolver(round2(subtotal - credito), o.pagos || [], tasa.valor, cfg);
     var estado = 'pagada';
     if (res.pendienteUsd > 0) {
       if (!cliente) {
@@ -112,12 +147,20 @@
     var pagos = res.lineas.map(function (l) {
       return Object.assign({ id: U.uid(), tipo: 'cobro' }, l);
     });
-    var lv = C.lineaVuelto(res.vueltoUsd, o.vueltoMetodo, tasa.valor);
-    if (lv) pagos.push(Object.assign({ id: U.uid() }, lv));
+    var creditoNuevo = 0;
+    if (res.vueltoUsd > 0 && o.vueltoMetodo === 'credito') {
+      if (!cliente) throw new Error('Para dejar el vuelto como saldo a favor, elige un cliente.');
+      creditoNuevo = res.vueltoUsd;
+    } else {
+      var lv = C.lineaVuelto(res.vueltoUsd, o.vueltoMetodo, tasa.valor);
+      if (lv) pagos.push(Object.assign({ id: U.uid() }, lv));
+    }
 
     var ahora = new Date();
+    var numero = siguienteNumero();
     var venta = {
       id: U.uid(),
+      numero: numero,
       fecha: ahora.toISOString(),
       dia: U.diaKey(ahora),
       cliente_id: cliente ? cliente.id : null,
@@ -135,12 +178,21 @@
       nota: String(o.nota || '').trim(),
       device_id: D().meta.device_id
     };
+    if (descuento > 0) {
+      venta.descuento_pct = pct;
+      venta.descuento_usd = descuento;
+    }
+    if (credito > 0) venta.credito_aplicado_usd = credito;
+    if (creditoNuevo > 0) venta.credito_generado_usd = creditoNuevo;
     var caj = TC.extras && TC.extras.cajeroActual();
     if (caj) {
       venta.cajero_id = caj.id;
       venta.cajero_nombre = caj.nombre;
     }
     D().ventas.push(venta);
+    var seqAnt = D().meta.sec_venta;
+    D().meta.sec_venta = numero;
+    if (cliente && (credito > 0 || creditoNuevo > 0)) ajustarCredito(cliente, creditoNuevo - credito);
 
     // Inventario (solo productos que controlan stock)
     var tocoProductos = false;
@@ -151,10 +203,12 @@
         tocoProductos = true;
       }
     });
-    var ok = TC.store.commit('ventas', 'productos');
+    var ok = TC.store.commit('ventas', 'productos', 'clientes', 'meta');
     if (!ok) {
       // Si no se pudo guardar, se revierte en memoria para no mostrar una venta que no existe.
       D().ventas.pop();
+      D().meta.sec_venta = seqAnt;
+      if (cliente && (credito > 0 || creditoNuevo > 0)) ajustarCredito(cliente, credito - creditoNuevo);
       if (tocoProductos)
         items.forEach(function (it) {
           var p = it.producto_id && productoPorId(it.producto_id);
@@ -190,7 +244,12 @@
       var p = it.producto_id && productoPorId(it.producto_id);
       if (p && p.controla_stock) p.stock = round2((Number(p.stock) || 0) + it.cant);
     });
-    TC.store.commit('ventas', 'productos');
+    // Devuelve el saldo a favor usado en la venta y retira el que ella generó
+    var cl = v.cliente_id && D().clientes.filter(function (x) { return x.id === v.cliente_id; })[0];
+    if (cl && (v.credito_aplicado_usd || v.credito_generado_usd)) {
+      ajustarCredito(cl, (v.credito_aplicado_usd || 0) - (v.credito_generado_usd || 0));
+    }
+    TC.store.commit('ventas', 'productos', 'clientes');
     return v;
   }
 
@@ -214,7 +273,12 @@
       pagos: v.pagos,
       modo: 'recibo',
       cliente: nombre,
-      saldoUsd: v.estado === 'fiada' ? v.saldo_usd : 0
+      saldoUsd: v.estado === 'fiada' ? v.saldo_usd : 0,
+      numero: v.numero,
+      descuentoUsd: v.descuento_usd || 0,
+      descuentoPct: v.descuento_pct || 0,
+      creditoAplicadoUsd: v.credito_aplicado_usd || 0,
+      creditoGeneradoUsd: v.credito_generado_usd || 0
     });
   }
 
@@ -275,6 +339,7 @@
       b.metodos.push({ metodo: m, monto: x.monto, usd: x.usd });
     });
 
+    var descuentos = 0;
     var vendido = 0,
       igtf = 0,
       fiadoNuevo = 0,
@@ -284,12 +349,21 @@
       vendido += v.subtotal_usd;
       igtf += v.igtf_usd || 0;
       fiadoNuevo += v.fiado_inicial_usd || 0;
+      var lineaTotal = 0,
+        lineaConCosto = 0;
       v.items.forEach(function (it) {
+        lineaTotal += it.precio_usd * it.cant;
         if (it.costo_usd != null) {
           ganancia += (it.precio_usd - it.costo_usd) * it.cant;
           conCosto += it.precio_usd * it.cant;
+          lineaConCosto += it.precio_usd * it.cant;
         }
       });
+      if (v.descuento_usd > 0) {
+        descuentos += v.descuento_usd;
+        // el descuento por pago en divisa baja la ganancia en la proporción de lo que tiene costo cargado
+        if (lineaTotal > 0) ganancia -= v.descuento_usd * (lineaConCosto / lineaTotal);
+      }
     });
     var abonado = 0;
     abonos.forEach(function (a) {
@@ -306,6 +380,7 @@
       nVentas: ventas.length,
       nAnuladas: ventasDelDia(dia).length - ventas.length,
       vendidoUsd: round2(vendido),
+      descuentosUsd: round2(descuentos),
       igtfUsd: round2(igtf),
       fiadoNuevoUsd: round2(fiadoNuevo),
       abonadoUsd: round2(abonado),
@@ -453,6 +528,7 @@
     normalizarItems: normalizarItems,
     subtotalItems: subtotalItems,
     registrarVenta: registrarVenta,
+    creditoDe: creditoDe,
     anularVenta: anularVenta,
     ticketVenta: ticketVenta,
     telefonoDeVenta: telefonoDeVenta,

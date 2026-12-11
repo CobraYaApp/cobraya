@@ -84,6 +84,10 @@
         '<label class="campo"><span>Alícuota (%)</span><input class="input" id="in-igtf-pct" inputmode="decimal" maxlength="5" value="' + esc(TC.ui.numInput(n.igtf_pct)) + '"></label>' +
         '<div class="etq">Métodos que causan IGTF</div><div class="checks">' + metodosIgtf + '</div></div>' +
         '<label class="campo"><span>Tema</span><select class="input" id="sel-tema"><option value="oscuro"' + (n.tema === 'oscuro' ? ' selected' : '') + '>Oscuro (ahorra batería)</option><option value="claro"' + (n.tema === 'claro' ? ' selected' : '') + '>Claro (para sol directo)</option></select></label>') +
+      seccion('dual', '🏷️ Precio dual (descuento por pagar en divisa)',
+        '<p class="nota">Si tus precios en bolívares siguen el dólar oficial y en divisa das un mejor precio, actívalo: CobraYa muestra los dos precios y aplica el descuento cuando el cliente paga en efectivo $, Zelle o USDT. Es tu decisión comercial; el descuento queda anotado en cada ticket.</p>' +
+        '<label class="check grande"><input type="checkbox" id="chk-dual"' + (n.dual_activo ? ' checked' : '') + '> Activar precio dual</label>' +
+        '<div id="dual-det"' + (n.dual_activo ? '' : ' hidden') + '><label class="campo"><span>Descuento por pagar en divisa (%)</span><input class="input" id="in-dual-pct" inputmode="decimal" maxlength="5" value="' + esc(TC.ui.numInput(n.dual_pct)) + '"></label></div>') +
       (TC.extras ? seccion('numeros', '📈 Mi negocio en números', TC.extras.htmlNumeros()) + seccion('cajeros', '👥 Cajeros (varios empleados)', TC.extras.htmlCajeros()) : '') +
       seccion('catalogo', '📦 Catálogo express (' + prods.length + ')',
         cat + '<button type="button" class="btn sec" data-act="nuevo-prod">+ Agregar producto</button>') +
@@ -239,6 +243,10 @@
     if (k) {
       S().negocio[k] = t.value;
       TC.store.commit('negocio');
+    } else if (t.id === 'in-dual-pct') {
+      var dv = U.parseNum(t.value);
+      S().negocio.dual_pct = dv >= 0 && dv < 100 ? dv : 10;
+      TC.store.commit('negocio');
     } else if (t.id === 'in-igtf-pct') {
       var v = U.parseNum(t.value);
       S().negocio.igtf_pct = v >= 0 && v <= 100 ? v : 3;
@@ -250,7 +258,11 @@
     var t = e.target;
     if (TC.datos && TC.datos.alCambiar(e, cont)) return;
     if (TC.nube && TC.nube.alCambiar(e)) return;
-    if (t.id === 'chk-igtf') {
+    if (t.id === 'chk-dual') {
+      S().negocio.dual_activo = t.checked;
+      $('#dual-det', cont).hidden = !t.checked;
+      TC.store.commit('negocio');
+    } else if (t.id === 'chk-igtf') {
       S().negocio.igtf_activo = t.checked;
       $('#igtf-det', cont).hidden = !t.checked;
       TC.store.commit('negocio');

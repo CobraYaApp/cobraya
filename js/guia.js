@@ -23,7 +23,11 @@
       '<p class="nota">Los tickets son comprobantes internos, no facturas fiscales.</p>' },
     { ico: '🔀', t: 'Pago mixto, vuelto y fiado', h:
       '<p>Toca <b>Pago mixto · vuelto · abono inicial de fiado</b> cuando:</p>' +
-      '<ul><li>El cliente paga <b>una parte en una forma y otra parte en otra</b> (por ejemplo, la mitad en $ y la mitad en Bs).</li><li>Necesita <b>vuelto</b>: eliges si se lo das en $ o en Bs y la app calcula cuánto.</li><li>Se lleva el pedido <b>fiado</b>: eliges el <b>cliente</b> y lo que no paga queda como deuda. Si deja un adelanto, se registra como abono inicial.</li></ul>' },
+      '<ul><li>El cliente paga <b>una parte en una forma y otra parte en otra</b> (por ejemplo, la mitad en $ y la mitad en Bs).</li><li>Necesita <b>vuelto</b>: con el botón <b>El cliente paga con billete</b> escribes cuánto te dio y la app calcula el vuelto. Lo puedes dar en <b>Efectivo Bs, Efectivo $</b>, por <b>Pago Móvil</b> (a la tasa del día, y te ayuda a pedirle sus datos por WhatsApp) o dejarlo como <b>saldo a favor</b> para su próxima compra.</li><li>Se lleva el pedido <b>fiado</b>: eliges el <b>cliente</b> y lo que no paga queda como deuda. Si deja un adelanto, se registra como abono inicial.</li></ul>' },
+    { ico: '🏷️', t: 'Precio dual y comprobante', h:
+      '<p><b>Precio dual</b> (Mi Negocio → Precio dual): si das descuento por pagar en divisa, actívalo y escribe el porcentaje. Al cobrar verás los dos precios, y el descuento se aplica solo cuando pagan en efectivo $, Zelle o USDT.</p>' +
+      '<p><b>Comprobante:</b> después de cada venta, toca <b>Comprobante</b> para verlo numerado, enviarlo, imprimirlo o guardarlo como PDF.</p>' +
+      '<p class="nota">El comprobante <b>no es una factura fiscal</b>. Para facturar según el SENIAT consulta con tu contador.</p>' },
     { ico: '📦', t: 'Catálogo y link de pedido', h:
       '<p><b>Catálogo express</b> (Mi Negocio): tus productos con precio en $. Al cobrar, los tocas y la app suma sola.</p>' +
       '<p><b>Link de pedido</b> (Mi Negocio): genera un link con tu catálogo.</p>' +

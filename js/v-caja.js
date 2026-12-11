@@ -138,11 +138,14 @@
         '<pre class="ticket">' + esc(texto) + '</pre>' +
         (v.estado === 'anulada' ? '<p class="texto">Anulada' + (v.motivo ? ': ' + esc(v.motivo) : '') + '</p>' : '') +
         '<div class="acciones">' + TC.ui.btnWhatsApp(U.waLink(tel, texto), 'Enviar') + '<button type="button" class="btn sec" data-copiar>📋 Copiar</button></div>' +
+        '<button type="button" class="btn sec ancho" data-comprobante data-x="comprobante">🧾 Comprobante (imprimir / PDF)</button>' +
         (v.estado !== 'anulada' ? '<button type="button" class="btn peligro" data-anular>Anular esta venta</button>' : '')
     });
     sh.el.addEventListener('click', function (e) {
       if (e.target.closest('[data-copiar]')) {
         U.copiarTexto(texto).then(function (ok) { U.toast(ok ? 'Ticket copiado' : 'No se pudo copiar', ok ? '' : 'error'); });
+      } else if (e.target.closest('[data-comprobante]') && TC.comprobante) {
+        TC.comprobante.abrir(v);
       } else if (e.target.closest('[data-anular]')) {
         TC.ui.confirmar({ titulo: 'Anular venta', mensaje: 'La venta saldrá de la caja y se devolverá el inventario. Esta acción queda registrada.', ok: 'Sí, anular', peligro: true }).then(function (si) {
           if (!si) return;

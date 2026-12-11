@@ -35,6 +35,14 @@ También abre con doble clic en `index.html` (la instalación como app y el modo
 2. El plan gratis **pausa el proyecto tras ~7 días de poca actividad**. Agrega en GitHub los secrets `SUPABASE_URL` y `SUPABASE_ANON_KEY`; el workflow `.github/workflows/keepalive.yml` lo despierta cada 3 días. UptimeRobot sobre el sitio de Render **no** evita la pausa de Supabase.
 3. Las licencias las asignas tú (SQL Editor); los clientes solo pueden leerlas.
 
+## Novedades v1.10 (vuelto inteligente, precio dual y comprobante)
+
+- **Vuelto inteligente:** botón *El cliente paga con billete y necesita vuelto*. Calcula el vuelto y lo puedes dar en efectivo Bs, efectivo $, **Pago Móvil** (Bs a la tasa del día, descontado de tus Bs digitales en Caja, con mensaje de WhatsApp para pedir los datos) o como **saldo a favor** del cliente para su próxima compra (se aplica desde Cobrar escribiendo su nombre; al anular una venta se revierte).
+- **Precio dual:** Mi Negocio → Precio dual. Descuento % cuando el cliente paga en efectivo $, Zelle o USDT; Cobrar muestra los dos precios. El descuento queda en el ticket y baja la ganancia calculada.
+- **Comprobante numerado** (N° 000001…): se ve, se envía por WhatsApp, se imprime o se guarda como PDF. Dice expresamente que **no es factura fiscal**.
+- Panel: nuevas funciones contadas (vuelto_billete, vuelto_pm, vuelto_credito, usa_credito, precio_dual, comprobante). Para ver sus nombres en el panel, ejecutar `supabase/panel.sql` (solo cambia la función `etiqueta_funcion`).
+- Pruebas nuevas: `node --test tests/v110.test.js` y `python3 tests/v110.e2e.py`.
+
 ## Panel del dueño y resumen por Telegram (v1.9)
 - **Panel:** `https://<tu-sitio>/panel.html`. Entras con la cuenta de administrador (la que esté en la tabla `admins`). Muestra cuentas, activos hoy/7/30 días, retorno, ventas, funciones más usadas, alertas con botón de WhatsApp y la lista de cuentas. Solo lectura. No se guarda en caché ni aparece en buscadores.
 - **SQL (Supabase → SQL Editor), en este orden:** `capas.sql`, `licencias.sql`, `panel.sql` (o el archivo único `actualizacion-panel.sql`) y después, opcional, `telegram.sql` (antes cambia `TU_TOKEN` y `TU_CHAT_ID`; los pasos están al inicio del archivo). Todos son seguros de repetir.

@@ -1313,3 +1313,154 @@ body.auth-abierto {
 #w-ref[hidden] { display: none; }
 #w-ref > span { font-weight: 600; }
 #ayuda-ref { font-size: 13px; line-height: 1.35; }
+
+/* ---------- v1.10: vuelto inteligente, precio dual, comprobante ---------- */
+.btn.ancho {
+  width: 100%;
+  margin: 0 0 10px;
+}
+.dual-box {
+  background: var(--card2);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+.credito-box {
+  margin-top: 10px;
+}
+.vuelto-op {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.vuelto-op label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--card2);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+}
+.vuelto-op small {
+  margin-left: auto;
+  font-weight: 700;
+}
+.dual-chk {
+  margin: 4px 0 10px;
+}
+.aviso-vuelto {
+  background: var(--card2);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
+.aviso-vuelto small {
+  display: block;
+  color: var(--sub);
+  margin: 4px 0 8px;
+}
+.comp {
+  background: #fff;
+  color: #111;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.comp-neg {
+  text-align: center;
+  margin-bottom: 8px;
+}
+.comp-neg b {
+  display: block;
+  font-size: 18px;
+}
+.comp small {
+  color: #555;
+}
+.comp-neg small {
+  display: block;
+}
+.comp-tit {
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-top: 2px solid #111;
+  border-bottom: 2px solid #111;
+  padding: 6px 0;
+  margin: 8px 0;
+}
+.comp-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+  color: #333;
+}
+.comp-bloque {
+  border-top: 1px dashed #999;
+  padding: 8px 0;
+}
+.comp-f {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+.comp-f span small {
+  margin-left: 4px;
+}
+.comp-total {
+  font-size: 17px;
+  font-weight: 800;
+}
+.comp-anulada {
+  text-align: center;
+  color: #b91c1c;
+  font-weight: 900;
+  font-size: 22px;
+  border: 3px solid #b91c1c;
+  border-radius: 8px;
+  padding: 4px;
+  margin: 8px 0;
+}
+.comp-pie {
+  text-align: center;
+  margin: 8px 0 4px;
+}
+.comp-legal {
+  text-align: center;
+  font-size: 11px;
+  color: #555;
+  margin: 4px 0 0;
+}
+@media print {
+  body.imprimiendo .app,
+  body.imprimiendo .tabs,
+  body.imprimiendo #toast-root,
+  body.imprimiendo .sheet-cab,
+  body.imprimiendo .comp-acc {
+    display: none !important;
+  }
+  body.imprimiendo,
+  body.imprimiendo .sheet-fondo,
+  body.imprimiendo .sheet,
+  body.imprimiendo .sheet-cuerpo {
+    position: static !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    animation: none !important;
+    padding: 0 !important;
+  }
+  body.imprimiendo .comp {
+    margin: 0 auto;
+    max-width: 380px;
+  }
+}

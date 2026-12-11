@@ -5,7 +5,7 @@
  *
  * IMPORTANTE: cada vez que cambies cualquier archivo de la app, sube el número de VERSION.
  */
-const VERSION = 'cobraya-v1.9.0';
+const VERSION = 'cobraya-v1.10.0';
 const SHELL = [
   './',
   'index.html',
@@ -29,6 +29,7 @@ const SHELL = [
   'js/plan.js',
   'js/datos.js',
   'js/uso.js',
+  'js/comprobante.js',
   'js/extras.js',
   'js/nube.js',
   'js/guia.js',
