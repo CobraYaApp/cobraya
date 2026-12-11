@@ -199,6 +199,10 @@
     var v = $('#vista');
     v.setAttribute('data-vista', nombre);
     TC.views[nombre].montar(v);
+    // Animación de entrada solo al cambiar de pestaña (no en cada recarga interna).
+    v.classList.remove('entra');
+    void v.offsetWidth;
+    v.classList.add('entra');
     window.scrollTo(0, 0);
     refrescarInsignias();
   }

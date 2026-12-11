@@ -68,3 +68,6 @@ Edita `js/ventas.js` y cambia `58XXXXXXXXXX` por tu WhatsApp; la landing queda e
 
 ## v1.11.0 · Aurora
 Diseño más moderno: acento violeta→cian para funciones inteligentes (vuelto, precio dual), fondo con brillos, tarjetas de vidrio, navegación flotante, barra de cobro fija con total en $ y Bs, hojas con asa, y 'Combinar con otros métodos' plegado en el cobro con vuelto. Sin cambios de datos.
+
+### v1.11.1
+Seguridad: cabeceras en render.yaml (HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP, CSP con frame-ancestors). Fluidez: respuesta táctil sin retraso, sin desenfoque en equipos modestos, animación solo al cambiar de pestaña.
