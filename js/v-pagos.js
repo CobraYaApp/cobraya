@@ -29,7 +29,7 @@
       var M = C.METODOS[m];
       var sujeto = cfg.activo && cfg.metodos.indexOf(m) >= 0;
       return (
-        '<div class="fila-pago" data-m="' + m + '">' +
+        '<div class="fila-pago' + (op.colapsar && m !== 'efectivo_usd' ? ' fp-extra' : '') + '" data-m="' + m + '"' + (op.colapsar && m !== 'efectivo_usd' ? ' hidden' : '') + '>' +
         '<div class="fp-top"><span class="fp-nom">' + M.icono + ' ' + esc(M.nombre) + '</span>' +
         '<span class="fp-mon">' + (M.moneda === 'USD' ? '$' : 'Bs') + (sujeto ? ' · +IGTF ' + C.cfgIgtf(S.negocio).pct + '%' : '') + '</span></div>' +
         '<div class="fp-in"><input class="input" data-monto inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Monto en ' + esc(M.nombre) + '">' +
@@ -46,6 +46,7 @@
         : '') +
       (op.creditoUsd > 0 ? '<div class="rm-fila"><span>💰 Saldo a favor aplicado</span><b id="mx-cred"></b></div>' : '') +
       filas +
+      (op.colapsar ? '<button type="button" class="btn sec ancho" id="mx-mas">＋ Combinar con otros métodos de pago</button>' : '') +
       '<div class="resumen-mixto">' +
       '<div class="rm-fila" id="mx-igtf-fila" hidden><span>IGTF ' + cfg.pct + '%</span><b id="mx-igtf"></b></div>' +
       '<div class="rm-fila"><span>Recibido</span><b id="mx-rec">$0,00</b></div>' +
@@ -86,6 +87,15 @@
       $('[data-monto]', f).value = monto > 0 ? TC.ui.numInput(monto) : '';
       var r = $('[data-ref]', f);
       if (r) r.hidden = !(monto > 0);
+    }
+
+    if (op.colapsar && $('#mx-mas', el)) {
+      $('#mx-mas', el).addEventListener('click', function () {
+        el.querySelectorAll('.fp-extra').forEach(function (f) {
+          f.hidden = false;
+        });
+        this.hidden = true;
+      });
     }
 
     function vmSel() {

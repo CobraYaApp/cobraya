@@ -137,9 +137,10 @@
       '<input id="in-tel" class="input" inputmode="tel" placeholder="WhatsApp del cliente (opcional)" maxlength="20" autocomplete="off" value="' + esc(d.tel) + '" hidden>' +
       '<div class="credito-box" id="credito-box" hidden></div>' +
       '</section>' +
-      '<button type="button" class="btn sec ancho" data-act="billete" data-x="billete">💵 El cliente paga con billete y necesita vuelto</button>' +
-      '<div class="acciones">' +
-      '<button type="button" class="btn sec" data-act="copiar-ticket">📋 Copiar ticket</button>' +
+      '<button type="button" class="fx" data-act="billete" data-x="billete"><span class="fx-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg></span><span class="fx-txt"><b>El cliente paga con billete</b><small>Calcula el vuelto: Bs, $, Pago Móvil o saldo a favor</small></span><span class="fx-tag">VUELTO</span></button>' +
+      '<div class="acciones dock">' +
+      '<div class="dock-tot"><small>TOTAL</small><b id="dock-tot">$0,00</b><span id="dock-bs"></span></div>' +
+      '<button type="button" class="btn sec dock-copiar" data-act="copiar-ticket" aria-label="Copiar ticket">📋</button>' +
       '<button type="button" class="btn pri" id="btn-registrar" data-act="registrar">✓ Registrar en Caja</button>' +
       '</div>' +
       '<button type="button" class="link centro" data-act="mixto">Pago mixto · vuelto · abono inicial de fiado</button>';
@@ -227,9 +228,11 @@
     $('#in-tel', cont).hidden = !esFiado;
     $('#lbl-cliente', cont).textContent = esFiado ? 'Cliente (obligatorio para fiar)' : 'Cliente (opcional)';
 
+    $('#dock-tot', cont).textContent = U.usd(k.total);
+    $('#dock-bs', cont).textContent = tasaOk ? 'Bs ' + U.fmt(C.usdABs(k.total, k.tasa.valor), 2) : '';
     var btn = $('#btn-registrar', cont);
     btn.disabled = !(k.sub > 0 && tasaOk) || registrando;
-    btn.textContent = esFiado ? '📒 Registrar fiado' : '✓ Registrar en Caja';
+    btn.textContent = esFiado ? '📒 Fiar' : '✓ Registrar';
     $('[data-act="copiar-ticket"]', cont).disabled = !(k.sub > 0 && tasaOk);
   }
 
@@ -326,6 +329,7 @@
       creditoUsd: d.usaCredito ? k.disponible : 0,
       permiteFiado: true,
       permiteCredito: true,
+      colapsar: !!conBillete,
       textoOk: '✓ Registrar en Caja',
       preset: preset,
       clienteNombre: d.cliente,

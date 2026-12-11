@@ -1464,3 +1464,527 @@ body.auth-abierto {
     max-width: 380px;
   }
 }
+
+/* =====================================================================
+   v1.11 "Aurora": interfaz más moderna. Mantiene azul oscuro + verde y suma
+   un acento violeta→cian para las funciones inteligentes (vuelto, precio dual,
+   comprobante). Solo CSS (más un botón y la barra de cobro fija en Cobrar).
+   ===================================================================== */
+:root {
+  --ia1: #8b5cf6;
+  --ia2: #22d3ee;
+  --ia-txt: #a78bfa;
+  --cian-txt: #67e8f9;
+  --grad-ia: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 100%);
+  --vidrio: rgba(17, 24, 39, 0.74);
+  --linea: rgba(255, 255, 255, 0.08);
+  --tabs-h: 62px;
+}
+[data-tema='claro'] {
+  --ia1: #7c3aed;
+  --ia2: #0891b2;
+  --ia-txt: #6d28d9;
+  --cian-txt: #0e7490;
+  --grad-ia: linear-gradient(135deg, #7c3aed 0%, #0891b2 100%);
+  --vidrio: rgba(255, 255, 255, 0.82);
+  --linea: rgba(17, 24, 39, 0.1);
+}
+body {
+  background:
+    radial-gradient(620px 380px at -10% -60px, rgba(16, 185, 129, 0.16), transparent 70%),
+    radial-gradient(560px 420px at 110% 38%, rgba(139, 92, 246, 0.12), transparent 70%),
+    radial-gradient(520px 360px at 0% 100%, rgba(34, 211, 238, 0.07), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+  padding-bottom: calc(var(--tabs-h) + var(--safe-b) + 44px);
+}
+[data-tema='claro'] body {
+  background:
+    radial-gradient(620px 380px at -10% -60px, rgba(5, 150, 105, 0.1), transparent 70%),
+    radial-gradient(560px 420px at 110% 38%, rgba(124, 58, 237, 0.07), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Marca y barra de tasa */
+.marca-logo {
+  width: 34px;
+  height: 34px;
+}
+.marca-txt {
+  font-size: 22px;
+}
+.tasa-bar {
+  background: var(--vidrio);
+  border-bottom: 1px solid var(--linea);
+}
+.tb-valor b {
+  font-size: 38px;
+  filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.35));
+}
+.tb-sub {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tb-sub::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--verde);
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  animation: latido 2.2s ease-out infinite;
+}
+.tb-sub.ambar::before {
+  background: var(--ambar);
+  animation: none;
+}
+@keyframes latido {
+  70% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+.seg button.on {
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Tarjetas */
+.card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0)) padding-box,
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 38%, rgba(16, 185, 129, 0.22) 100%) border-box;
+  border-radius: 22px;
+}
+[data-tema='claro'] .card {
+  border-color: var(--borde);
+  background: var(--card);
+}
+.etq {
+  color: var(--sub);
+  font-weight: 800;
+}
+
+/* Tarjeta principal del monto */
+.tarjeta-monto {
+  background:
+    radial-gradient(420px 180px at 100% 0, rgba(16, 185, 129, 0.22), transparent 70%),
+    radial-gradient(360px 160px at 0 100%, rgba(139, 92, 246, 0.16), transparent 70%),
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(140deg, rgba(52, 211, 153, 0.7), rgba(139, 92, 246, 0.55) 60%, rgba(34, 211, 238, 0.5)) border-box;
+  box-shadow: 0 14px 40px rgba(16, 185, 129, 0.12), var(--brillo);
+}
+[data-tema='claro'] .tarjeta-monto {
+  background: radial-gradient(420px 180px at 100% 0, rgba(5, 150, 105, 0.12), transparent 70%), var(--card);
+  border-color: rgba(5, 150, 105, 0.4);
+}
+.input-gigante {
+  font-size: 56px;
+}
+.bs-gigante {
+  display: inline-block;
+  color: var(--cian-txt);
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  border-radius: 14px;
+  padding: 2px 12px;
+  font-size: 26px;
+}
+.bs-gigante.alerta {
+  color: var(--ambar-txt);
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+/* Totales y precio dual */
+.tot-fila b.verde-t {
+  font-size: 30px;
+  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.35));
+}
+.tot-fila + .tot-fila b {
+  color: var(--cian-txt);
+}
+.dual-box {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.dual-box .rm-fila {
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+}
+.dual-box .rm-fila:first-child {
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.2), rgba(16, 185, 129, 0.12));
+  border-color: rgba(139, 92, 246, 0.4);
+}
+.dual-box .rm-fila:last-child {
+  background: rgba(34, 211, 238, 0.08);
+  border-color: rgba(34, 211, 238, 0.22);
+}
+.dual-box .rm-fila b {
+  font-size: 17px;
+}
+
+/* Métodos de pago */
+.metodo {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent), var(--card2);
+}
+.metodo .m-ico {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 22px;
+}
+.metodo.sel {
+  border-color: var(--verde);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16), 0 8px 22px rgba(16, 185, 129, 0.22);
+}
+.metodo.sel .m-ico {
+  background: rgba(16, 185, 129, 0.25);
+}
+
+/* Botones */
+.btn.pri {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 26px rgba(16, 185, 129, 0.4);
+  font-weight: 800;
+}
+.btn.sec {
+  background: var(--vidrio);
+  border-color: var(--linea);
+}
+.input:focus {
+  border-color: var(--verde);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+}
+
+/* Botón de función inteligente (violeta → cian) */
+.fx {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  margin: 0 0 12px;
+  padding: 10px 14px 10px 10px;
+  text-align: left;
+  color: var(--txt);
+  border: 1.5px solid transparent;
+  border-radius: 20px;
+  background:
+    linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(34, 211, 238, 0.08)) padding-box,
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--grad-ia) border-box;
+  box-shadow: 0 10px 28px rgba(139, 92, 246, 0.18);
+  transition: transform 0.12s ease;
+}
+.fx:active {
+  transform: scale(0.98);
+}
+.fx-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--grad-ia);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.4);
+}
+.fx-ico .ico {
+  width: 24px;
+  height: 24px;
+}
+.fx-txt {
+  flex: 1;
+  min-width: 0;
+}
+.fx-txt b {
+  display: block;
+  font-size: 15.5px;
+}
+.fx-txt small {
+  display: block;
+  margin-top: 2px;
+  color: var(--sub);
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+.fx-tag {
+  flex: none;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: var(--ia-txt);
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+}
+.chip-x {
+  background: var(--vidrio);
+  border-color: var(--linea);
+  border-radius: 999px;
+}
+.btn.ancho {
+  width: 100%;
+}
+
+/* Barra de cobro fija (siempre a la mano) */
+.dock {
+  position: sticky;
+  bottom: calc(var(--tabs-h) + var(--safe-b) + 22px);
+  z-index: 15;
+  padding: 10px;
+  margin-top: 4px;
+  border-radius: 22px;
+  background: var(--vidrio);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--linea);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+}
+.link.centro {
+  color: var(--ia-txt);
+  font-weight: 700;
+}
+
+/* Navegación flotante */
+.tabs {
+  left: 50%;
+  right: auto;
+  width: min(536px, calc(100% - 24px));
+  transform: translateX(-50%);
+  bottom: calc(10px + var(--safe-b));
+  padding-bottom: 0;
+  border: 1px solid var(--linea);
+  border-radius: 26px;
+  background: var(--vidrio);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.tab {
+  min-height: var(--tabs-h);
+}
+.tab.on::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 28%;
+  right: 28%;
+  height: 3px;
+  border-radius: 0 0 6px 6px;
+  background: var(--grad-verde);
+  box-shadow: 0 0 14px var(--verde);
+}
+.tab.on .t-ico {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(34, 211, 238, 0.16));
+}
+
+/* Hojas inferiores */
+.sheet-fondo {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.sheet {
+  border-radius: 28px 28px 0 0;
+  background:
+    radial-gradient(420px 200px at 100% 0, rgba(139, 92, 246, 0.12), transparent 70%),
+    var(--card);
+  border-color: var(--linea);
+}
+.sheet-cab {
+  padding-top: 22px;
+}
+.sheet-cab::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 44px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.4);
+  transform: translateX(-50%);
+}
+.mx-total b {
+  background: var(--grad-verde);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.3));
+}
+.dual-chk {
+  padding: 12px;
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(34, 211, 238, 0.08)) padding-box,
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--grad-ia) border-box;
+}
+.vuelto-op label {
+  border-radius: 14px;
+  padding: 11px 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.vuelto-op label:has(input:checked) {
+  border-color: var(--ia1);
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.2), rgba(34, 211, 238, 0.08));
+}
+.aviso-vuelto {
+  border-radius: 16px;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  border-left: 4px solid var(--ia1);
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.14), transparent), var(--card2);
+}
+.aviso-vuelto b {
+  color: var(--cian-txt);
+}
+.credito-box .check {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(139, 92, 246, 0.14);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+}
+
+/* Caja y listas */
+.kpis b {
+  background: var(--grad-verde);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.bolsillo {
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent), var(--card);
+  box-shadow: var(--brillo);
+}
+.fila-simple {
+  border-radius: 18px;
+  transition: transform 0.12s ease;
+}
+.fila-simple:active {
+  transform: scale(0.99);
+}
+.tag {
+  border-radius: 999px;
+}
+.toast {
+  border-radius: 999px;
+  background: var(--vidrio);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--linea);
+}
+
+/* Entrada suave de las pantallas */
+@keyframes asoma {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.vista > * {
+  animation: asoma 0.32s ease both;
+}
+.vista > *:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.vista > *:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.vista > *:nth-child(4) {
+  animation-delay: 0.12s;
+}
+.vista > *:nth-child(n + 5) {
+  animation-delay: 0.16s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vista > *,
+  .tb-sub::before {
+    animation: none;
+  }
+  .fx {
+    transition: none;
+  }
+}
+@media print {
+  .tabs,
+  .dock {
+    display: none !important;
+  }
+}
+
+/* Barra de cobro con total siempre visible */
+.dock {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  background: rgba(14, 20, 33, 0.94);
+}
+[data-tema='claro'] .dock {
+  background: rgba(255, 255, 255, 0.95);
+}
+.tabs {
+  background: rgba(14, 20, 33, 0.95);
+}
+[data-tema='claro'] .tabs {
+  background: rgba(255, 255, 255, 0.96);
+}
+.dock-tot {
+  min-width: 0;
+  line-height: 1.1;
+}
+.dock-tot small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--sub);
+}
+.dock-tot b {
+  display: block;
+  font-size: 24px;
+  background: var(--grad-verde);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.dock-tot span {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cian-txt);
+  white-space: nowrap;
+}
+.dock .btn {
+  min-height: 52px;
+  margin: 0;
+  padding: 0 16px;
+  flex: none;
+  width: auto;
+}
+.dock .dock-copiar {
+  padding: 0 14px;
+  font-size: 20px;
+}
+
+.sheet {
+  background: var(--card);
+  border-top: 1px solid rgba(139, 92, 246, 0.5);
+}
