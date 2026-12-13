@@ -98,6 +98,7 @@
       '<input class="input" id="aq-nota" placeholder="Nota del cierre (opcional)" maxlength="120" value="' + esc(cierre ? cierre.nota : '') + '">' +
       '<div class="acciones"><button type="button" class="btn sec" data-act="guardar-cierre">💾 Guardar cierre</button>' +
       '<button type="button" class="btn pri" data-act="enviar-reporte">💬 Cerrar y enviar</button></div></section>' +
+      (TC.mej ? TC.mej.htmlCaja(dia) : '') +
       '<div class="etq">Ventas del día</div><div class="lista" id="lista-ventas">' + lista + '</div>';
     arqueoActualizar();
   }
@@ -170,6 +171,7 @@
   function onClick(e) {
     var b = e.target.closest('[data-venta]');
     if (b) return verVenta(b.getAttribute('data-venta'));
+    if (TC.mej && TC.mej.alClickCaja(e, render)) return;
     b = e.target.closest('[data-act]');
     if (!b) return;
     var a = b.getAttribute('data-act');

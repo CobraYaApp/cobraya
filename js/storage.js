@@ -11,7 +11,7 @@
 
   var PFX = 'tc1.';
   var VERSION_DATOS = 1;
-  var COLECCIONES = ['meta', 'negocio', 'tasas', 'clientes', 'productos', 'ventas', 'abonos', 'cierres'];
+  var COLECCIONES = ['meta', 'negocio', 'tasas', 'clientes', 'productos', 'ventas', 'abonos', 'cierres', 'gastos'];
 
   function defaults() {
     return {
@@ -42,7 +42,8 @@
       productos: [],
       ventas: [],
       abonos: [],
-      cierres: []
+      cierres: [],
+      gastos: []
     };
   }
 
@@ -83,7 +84,7 @@
       var v = leer(k, d[k]);
       // Fusiona objetos con defaults para tolerar versiones anteriores sin campos nuevos.
       if (k === 'negocio' || k === 'meta' || k === 'tasas') v = Object.assign({}, d[k], v);
-      if (['clientes', 'productos', 'ventas', 'abonos', 'cierres'].indexOf(k) >= 0 && !Array.isArray(v)) v = [];
+      if (['clientes', 'productos', 'ventas', 'abonos', 'cierres', 'gastos'].indexOf(k) >= 0 && !Array.isArray(v)) v = [];
       S[k] = v;
     });
     S.draft = leer('draft', null);
@@ -131,7 +132,7 @@
     for (var i = 0; i < COLECCIONES.length; i++) {
       var k = COLECCIONES[i];
       var v = obj.datos[k];
-      if (['clientes', 'productos', 'ventas', 'abonos', 'cierres'].indexOf(k) >= 0) {
+      if (['clientes', 'productos', 'ventas', 'abonos', 'cierres', 'gastos'].indexOf(k) >= 0) {
         if (v != null && !Array.isArray(v)) return { ok: false, error: 'Respaldo inválido (' + k + ').' };
         nuevo[k] = v || [];
       } else {

@@ -194,6 +194,7 @@
     var sb = stockBajo();
     if (sb.length)
       h += '<button type="button" class="chip-x aviso" data-x="stock">⚠️ Se acaba: ' + esc(sb.slice(0, 3).map(function (p) { return p.nombre; }).join(', ')) + (sb.length > 3 ? ' y ' + (sb.length - 3) + ' más' : '') + '</button>';
+    if (TC.mej) h += TC.mej.chips();
     h += '<button type="button" class="chip-x" data-x="pedir-pago">📲 Pedir pago por WhatsApp</button>';
     return '<section class="extras-fila">' + h + '</section>';
   }

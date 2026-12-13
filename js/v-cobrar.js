@@ -96,6 +96,7 @@
     var prods = st.productos.filter(function (p) {
       return p.activo !== false;
     });
+    if (TC.mej) prods = TC.mej.ordenarProductos(prods);
     var nuevo = st.negocio.nombre === 'Mi Negocio' && !st.ventas.length;
 
     var metodos = C.ORDEN_METODOS.concat(['fiado'])

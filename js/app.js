@@ -12,7 +12,7 @@
     return TC.ui.$(s, r);
   };
 
-  TC.VERSION = '1.1.0';
+  TC.VERSION = '1.12.0';
 
   var TABS = ['cobrar', 'caja', 'fiados', 'negocio'];
   var tab = 'cobrar';

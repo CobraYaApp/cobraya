@@ -2,6 +2,12 @@
 
 Caja para comercios venezolanos: cobra en USD y Bs a la tasa BCV del día, con vuelto, cobro mixto, IGTF opcional, fiados anclados en USD, cierre de caja y tickets por WhatsApp. Funciona sin internet (PWA offline-first). **Sin servidor, sin build, sin dependencias.**
 
+## v1.12.0
+- **Pagos por confirmar:** Pago Móvil, Zelle, USDT y Punto con referencia, que se marcan con ✔ al verlos en el banco (en Caja y aviso en Cobrar).
+- **Gastos del día** y **ganancia neta**; entran en el reporte de cierre y en el respaldo.
+- **Lista de precios del día** en Bs (con precio por divisa) para enviar por WhatsApp, y **aviso cuando la tasa sube o baja 2% o más**.
+- **Más vendidos primero** en el catálogo express.
+
 ## Qué incluye (v1.0.0)
 
 - Cobrar rápido (monto + método) o con carrito de productos; cobro mixto con vuelto en Bs o $.

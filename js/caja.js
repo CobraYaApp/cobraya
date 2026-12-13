@@ -464,6 +464,7 @@
     if (r.coberturaCosto > 0) {
       L.push('📈 Ganancia estimada: ' + U.usd(r.gananciaUsd) + ' (' + r.coberturaCosto + '% de lo vendido tiene costo cargado)');
     }
+    if (TC.mej) TC.mej.lineasReporte(dia).forEach(function (x) { L.push(x); });
     if (cierre && (cierre.contado_bs != null || cierre.contado_usd != null)) {
       L.push('');
       L.push('🔎 *Arqueo de efectivo*');
