@@ -201,9 +201,6 @@
   function pintarPanel() {
     var d = estado.datos;
     var h = '<header class="top"><h1>Panel ' + esc(NOMBRES[estado.producto]) + '</h1><div class="acc"><button type="button" class="chip" data-a="recargar">↻ Actualizar</button><button type="button" class="chip" data-a="salir">Salir</button></div></header>';
-    h += '<div class="tabs" role="tablist">' + ['cobraya', 'bitacorapro'].map(function (p) {
-      return '<button type="button" role="tab" class="tab' + (p === estado.producto ? ' on' : '') + '" data-p="' + p + '" aria-selected="' + (p === estado.producto) + '">' + NOMBRES[p] + '</button>';
-    }).join('') + '</div>';
     if (estado.msg) h += '<p class="err" role="alert">' + esc(estado.msg) + '</p>';
     if (estado.cargando && !d) h += '<p class="cargando">Cargando…</p>';
     if (!d) {
@@ -285,15 +282,10 @@
   }
 
   raiz.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-a],[data-p],[data-u]');
+    var b = e.target.closest('[data-a],[data-u]');
     if (!b) return;
     if (b.getAttribute('data-a') === 'salir') return salir();
     if (b.getAttribute('data-a') === 'recargar') return cargar();
-    if (b.getAttribute('data-p')) {
-      estado.producto = b.getAttribute('data-p');
-      estado.datos = null;
-      return cargar();
-    }
     if (b.getAttribute('data-u')) {
       estado.uso = b.getAttribute('data-u');
       pintar();
