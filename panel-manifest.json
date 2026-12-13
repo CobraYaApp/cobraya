@@ -1,0 +1,33 @@
+{
+  "id": "./panel.html",
+  "name": "Panel CobraYa",
+  "short_name": "Panel CobraYa",
+  "description": "Panel del dueño de CobraYa (solo administradores).",
+  "lang": "es-VE",
+  "start_url": "./panel.html",
+  "scope": "./panel.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0F19",
+  "theme_color": "#0B0F19",
+  "icons": [
+    {
+      "src": "assets/icon-panel-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-panel-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-panel-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
