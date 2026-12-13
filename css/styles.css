@@ -2023,3 +2023,9 @@ button, .tab, .metodo, .chip-prod, .chip-x, .fx, .seg button, label, a {
     transition: none !important;
   }
 }
+
+/* v1.12 escáner de código de barras */
+.escaner { position: relative; border-radius: 18px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; border: 1px solid rgba(139, 92, 246, 0.5); box-shadow: 0 0 28px -8px rgba(34, 211, 238, 0.6); }
+.escaner video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.esc-mira { position: absolute; left: 12%; right: 12%; top: 34%; bottom: 34%; border: 2px solid #22d3ee; border-radius: 12px; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35), 0 0 18px #22d3ee; }
+.esc-mira::after { content: ''; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; background: #f43f5e; box-shadow: 0 0 10px #f43f5e; }

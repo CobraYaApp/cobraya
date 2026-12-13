@@ -37,11 +37,14 @@ def tocar_tab(page, t):
 
 def val(s): return s.replace('\xa0', ' ')
 
+CFG_VACIO = re.sub(r"(supabase(?:Url|Key)):\s*'[^']*'", r"\1: ''", open(os.path.join(RAIZ, 'js', 'config.js'), encoding='utf-8').read())  # las pruebas corren sin cuentas
+SIN_CUENTAS = lambda r: r.fulfill(body=CFG_VACIO, content_type='application/javascript')
 with sync_playwright() as p:
     nav = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = nav.new_context(viewport={'width': 390, 'height': 800}, device_scale_factor=2, is_mobile=True, has_touch=True,
                           locale='es-VE', permissions=['clipboard-read', 'clipboard-write'])
     ctx.route('https://ve.dolarapi.com/**', api)
+    ctx.route('**/js/config.js', SIN_CUENTAS)
     page = ctx.new_page()
     page.on('console', lambda m: errores.append(('console', m.text)) if m.type in ('error', 'warning') else None)
     page.on('pageerror', lambda e: errores.append(('pageerror', str(e))))
@@ -59,10 +62,21 @@ with sync_playwright() as p:
     page.click('#btn-terminos')
     page.wait_for_selector('#btn-terminos', state='detached')
     ac = page.evaluate("JSON.parse(localStorage.getItem('cobraya-terminos'))")
-    assert ac and ac['v'] == '1.0' and ac['fecha'], 'debe guardar versión y fecha de aceptación'
+    assert ac and ac['v'] == '1.5' and ac['fecha'], 'debe guardar versión y fecha de aceptación'
+    # La guía de uso aparece sola tras aceptar los términos (primera vez)
+    page.wait_for_selector('.guia')
+    expect(page.locator('.guia-t')).to_have_text('¿Para qué sirve CobraYa?')
+    page.click('[data-g=sig]'); expect(page.locator('.guia-t')).to_have_text('Primero: configura tu negocio')
+    page.click('[data-g=atras]'); expect(page.locator('.guia-t')).to_have_text('¿Para qué sirve CobraYa?')
+    for _ in range(10): page.click('[data-g=sig]')
+    expect(page.locator('.guia-t')).to_have_text('Respaldo, impuestos y tu cuenta')
+    assert page.locator('[data-g=saltar]').count() == 0, 'en el último paso no hay saltar'
+    page.click('[data-g=sig]'); page.wait_for_selector('.guia', state='detached')
+    assert page.evaluate("localStorage.getItem('cobraya-guia')") == '1'
     page.reload()
     page.wait_for_selector('#out-bs')
     assert page.locator('#btn-terminos').count() == 0, 'no debe volver a pedirse tras aceptar'
+    assert page.locator('.guia').count() == 0, 'la guía no se repite sola'
     page.wait_for_selector('#out-bs')
     expect(page.locator('.tb-valor b')).to_have_text('935,4819')
     expect(page.locator('.tb-sub')).to_contain_text('Tasa del 04/12')
@@ -251,6 +265,7 @@ with sync_playwright() as p:
     nav = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     c2 = nav.new_context(viewport={'width': 390, 'height': 800})
     c2.route('https://ve.dolarapi.com/**', api)
+    c2.route('**/js/config.js', SIN_CUENTAS)
     pf = c2.new_page()
     errs_f = []
     pf.on('console', lambda m: errs_f.append(m.text) if m.type in ('error', 'warning') else None)

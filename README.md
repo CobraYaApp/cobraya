@@ -77,3 +77,9 @@ Diseño más moderno: acento violeta→cian para funciones inteligentes (vuelto,
 
 ### v1.11.1
 Seguridad: cabeceras en render.yaml (HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP, CSP con frame-ancestors). Fluidez: respuesta táctil sin retraso, sin desenfoque en equipos modestos, animación solo al cambiar de pestaña.
+
+## v1.13.0 — Escáner de código de barras
+- Cada producto puede tener un código de barras (campo opcional, con botón 📷 Escanear).
+- Chip "📷 Escanear código" en Cobrar: la cámara lee el código y agrega el producto al carrito; si el código no existe, ofrece crearlo (nombre + precio).
+- Funciona con lectores USB/Bluetooth (teclado) y con escritura manual si el teléfono no soporta BarcodeDetector.
+- render.yaml: Permissions-Policy `camera=(self)`.

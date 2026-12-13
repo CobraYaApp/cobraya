@@ -218,9 +218,45 @@
       });
   }
 
+  /* ================= 5) Código de barras ================= */
+  function limpiarCodigo(c) {
+    return String(c == null ? '' : c).replace(/[\s\u0000-\u001f]/g, '').slice(0, 40);
+  }
+  function productoPorCodigo(codigo) {
+    var c = limpiarCodigo(codigo);
+    if (!c) return null;
+    return (
+      D().productos.filter(function (p) {
+        return p.activo !== false && p.codigo && limpiarCodigo(p.codigo) === c;
+      })[0] || null
+    );
+  }
+  function codigoEnUso(codigo, exceptoId) {
+    var c = limpiarCodigo(codigo);
+    if (!c) return null;
+    return (
+      D().productos.filter(function (p) {
+        return p.id !== exceptoId && p.codigo && limpiarCodigo(p.codigo) === c;
+      })[0] || null
+    );
+  }
+  function crearProductoConCodigo(o) {
+    var nombre = String(o.nombre || '').trim().slice(0, 50);
+    var precio = r2(o.precio_usd);
+    var codigo = limpiarCodigo(o.codigo);
+    if (!codigo) throw new Error('Falta el código.');
+    if (!nombre) throw new Error('Escribe el nombre del producto.');
+    if (!(precio > 0)) throw new Error('El precio debe ser mayor a 0.');
+    if (codigoEnUso(codigo)) throw new Error('Ese código ya está en otro producto.');
+    var p = { id: U.uid(), creado: new Date().toISOString(), nombre: nombre, precio_usd: precio, costo_usd: null, controla_stock: false, stock_min: null, stock: 0, activo: true, codigo: codigo };
+    D().productos.push(p);
+    TC.store.commit('productos');
+    return p;
+  }
+
   /* ================= Parte visual ================= */
   function chips() {
-    var h = '';
+    var h = '<button type="button" class="chip-x" data-x="mej-escanear">📷 Escanear código</button>';
     var pend = pendientesConfirmar(7).length;
     if (pend) h += '<button type="button" class="chip-x aviso" data-x="mej-pend">🕒 ' + pend + (pend === 1 ? ' pago por confirmar' : ' pagos por confirmar') + '</button>';
     var v = variacionTasa();
@@ -313,6 +349,169 @@
     });
   }
 
+  /* ---- Escáner de código de barras ---- */
+  var FORMATOS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar', 'qr_code'];
+  function pitar() {
+    try {
+      if (navigator.vibrate) navigator.vibrate(60);
+      var AC = root.AudioContext || root.webkitAudioContext;
+      if (!AC) return;
+      var ac = new AC();
+      var o = ac.createOscillator();
+      o.frequency.value = 1100;
+      o.connect(ac.destination);
+      o.start();
+      setTimeout(function () {
+        o.stop();
+        ac.close();
+      }, 90);
+    } catch (e) {}
+  }
+  function agregarAlCarrito(p) {
+    var v = TC.views && TC.views.cobrar;
+    if (v && v.agregarProducto) v.agregarProducto(p.id);
+  }
+  /* modo: 'cobrar' (agrega al carrito) o 'asignar' (devuelve el código a quien lo pidió) */
+  function abrirEscaner(modo, alCodigo) {
+    var soporta = typeof root.BarcodeDetector === 'function' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+    var sh = TC.ui.abrirSheet({
+      titulo: modo === 'asignar' ? 'Escanear código del producto' : 'Escanear para cobrar',
+      onCerrar: parar,
+      html:
+        (soporta ? '<div class="escaner"><video id="esc-video" playsinline muted autoplay></video><div class="esc-mira" aria-hidden="true"></div></div><p class="nota" id="esc-estado">Apunta la cámara al código de barras.</p>' : '<p class="nota">Este teléfono no puede leer códigos con la cámara. Usa un lector de códigos (USB o Bluetooth) o escribe el número.</p>') +
+        '<label class="campo"><span>O escribe / lee el código</span><input class="input" id="esc-manual" inputmode="numeric" autocomplete="off" maxlength="40" placeholder="Ej: 7591234567890"></label>' +
+        '<button type="button" class="btn sec" id="esc-ok">Usar este código</button><div id="esc-zona"></div>'
+    });
+    var el = sh.el;
+    var stream = null,
+      timer = null,
+      activo = true,
+      ultimo = '',
+      ultimoTs = 0,
+      detector = null;
+    function parar() {
+      activo = false;
+      if (timer) clearTimeout(timer);
+      if (stream)
+        stream.getTracks().forEach(function (t) {
+          t.stop();
+        });
+    }
+    function estado(t) {
+      var e = el.querySelector('#esc-estado');
+      if (e) e.textContent = t;
+    }
+    function procesar(codigo) {
+      codigo = limpiarCodigo(codigo);
+      if (!codigo) return;
+      var ahora = Date.now();
+      if (codigo === ultimo && ahora - ultimoTs < 1800) return;
+      ultimo = codigo;
+      ultimoTs = ahora;
+      pitar();
+      if (modo === 'asignar') {
+        parar();
+        sh.cerrar();
+        if (alCodigo) alCodigo(codigo);
+        return;
+      }
+      var p = productoPorCodigo(codigo);
+      if (p) {
+        agregarAlCarrito(p);
+        estado('✔ ' + p.nombre + ' agregado. Escanea otro o cierra.');
+        U.toast(p.nombre + ' agregado ✔');
+        return;
+      }
+      estado('Código ' + codigo + ' no registrado.');
+      var z = el.querySelector('#esc-zona');
+      z.innerHTML =
+        '<div class="card"><div class="etq">Producto nuevo con este código</div><label class="campo"><span>Nombre</span><input class="input" id="esc-n" maxlength="50" autocomplete="off"></label>' +
+        '<label class="campo"><span>Precio en $</span><input class="input" id="esc-p" inputmode="decimal" placeholder="0,00"></label><div class="msg" id="esc-msg" role="status" aria-live="polite"></div>' +
+        '<button type="button" class="btn pri" id="esc-crear">Guardar y agregar al cobro</button></div>';
+      z.querySelector('#esc-crear').addEventListener('click', function () {
+        try {
+          var np = crearProductoConCodigo({ codigo: codigo, nombre: z.querySelector('#esc-n').value, precio_usd: U.parseNum(z.querySelector('#esc-p').value) });
+          z.innerHTML = '';
+          agregarAlCarrito(np);
+          estado('✔ ' + np.nombre + ' creado y agregado.');
+        } catch (err) {
+          z.querySelector('#esc-msg').textContent = err.message;
+        }
+      });
+      setTimeout(function () {
+        var n = z.querySelector('#esc-n');
+        if (n) n.focus();
+      }, 50);
+    }
+    el.querySelector('#esc-ok').addEventListener('click', function () {
+      procesar(el.querySelector('#esc-manual').value);
+      el.querySelector('#esc-manual').value = '';
+    });
+    el.querySelector('#esc-manual').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        el.querySelector('#esc-ok').click();
+      }
+    });
+    if (!soporta) return;
+    try {
+      detector = new root.BarcodeDetector({ formats: FORMATOS });
+    } catch (e) {
+      detector = new root.BarcodeDetector();
+    }
+    navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+      .then(function (s) {
+        if (!activo) return s.getTracks().forEach(function (t) { t.stop(); });
+        stream = s;
+        var v = el.querySelector('#esc-video');
+        v.srcObject = s;
+        var bucle = function () {
+          if (!activo) return;
+          detector
+            .detect(v)
+            .then(function (r) {
+              if (r && r.length) procesar(r[0].rawValue);
+            })
+            .catch(function () {})
+            .then(function () {
+              timer = setTimeout(bucle, 220);
+            });
+        };
+        v.play().catch(function () {});
+        bucle();
+      })
+      .catch(function () {
+        estado('No se pudo abrir la cámara. Dale permiso en el navegador o escribe el código abajo.');
+      });
+  }
+
+  /* Lector físico (USB o Bluetooth): escribe muy rápido y termina con Enter */
+  var buf = '';
+  var bufTs = 0;
+  function alTeclaLector(e) {
+    if (!document.getElementById('in-monto')) return; // solo en la pestaña Cobrar
+    var t = e.target;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    if (document.body.classList.contains('sheet-abierto')) return;
+    var ahora = Date.now();
+    if (ahora - bufTs > 80) buf = '';
+    bufTs = ahora;
+    if (e.key === 'Enter') {
+      var c = buf;
+      buf = '';
+      if (c.length >= 4) {
+        var p = productoPorCodigo(c);
+        if (p) {
+          e.preventDefault();
+          agregarAlCarrito(p);
+          pitar();
+          U.toast(p.nombre + ' agregado ✔');
+        } else U.toast('Código ' + c + ' no registrado', 'error');
+      }
+    } else if (e.key && e.key.length === 1) buf += e.key;
+  }
+
   /* Clics dentro de la pestaña Caja */
   function alClickCaja(e, rerender) {
     var b = e.target.closest && e.target.closest('[data-act^="mej-"]');
@@ -331,11 +530,13 @@
   }
 
   if (typeof document !== 'undefined') {
+    document.addEventListener('keydown', alTeclaLector);
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-x^="mej-"]');
       if (!b) return;
       var a = b.getAttribute('data-x');
       if (a === 'mej-lista') abrirLista();
+      else if (a === 'mej-escanear') abrirEscaner('cobrar');
       else if (a === 'mej-tasa') {
         descartarAvisoTasa();
         abrirLista();
@@ -360,6 +561,11 @@
     variacionTasa: variacionTasa,
     ordenarProductos: ordenarProductos,
     chips: chips,
+    limpiarCodigo: limpiarCodigo,
+    productoPorCodigo: productoPorCodigo,
+    codigoEnUso: codigoEnUso,
+    crearProductoConCodigo: crearProductoConCodigo,
+    abrirEscaner: abrirEscaner,
     htmlCaja: htmlCaja,
     alClickCaja: alClickCaja
   };

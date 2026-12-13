@@ -523,5 +523,5 @@
   }
 
   TC.views = TC.views || {};
-  TC.views.cobrar = { montar: montar, actualizar: actualizar, onClick: onClick, onInput: onInput, mostrarRecibo: mostrarRecibo };
+  TC.views.cobrar = { agregarProducto: agregarProducto, montar: montar, actualizar: actualizar, onClick: onClick, onInput: onInput, mostrarRecibo: mostrarRecibo };
 })();

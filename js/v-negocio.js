@@ -123,6 +123,7 @@
       titulo: p ? 'Editar producto' : 'Nuevo producto',
       html:
         '<label class="campo"><span>Nombre</span><input class="input" id="pe-nombre" maxlength="50" autocomplete="off" value="' + esc(p ? p.nombre : '') + '"></label>' +
+        '<label class="campo"><span>Código de barras (opcional)</span><div class="fp-in"><input class="input" id="pe-codigo" inputmode="numeric" maxlength="40" autocomplete="off" placeholder="Escanéalo o escríbelo" value="' + esc(p && p.codigo ? p.codigo : '') + '"><button type="button" class="btn sec" data-escanear>📷 Escanear</button></div></label>' +
         '<div class="grid2"><label class="campo"><span>Precio en $</span><input class="input" id="pe-precio" inputmode="decimal" placeholder="0,00" value="' + esc(p ? TC.ui.numInput(p.precio_usd) : '') + '"></label>' +
         '<label class="campo"><span>Costo en $ (para ganancia)</span><input class="input" id="pe-costo" inputmode="decimal" placeholder="opcional" value="' + esc(p && p.costo_usd != null ? TC.ui.numInput(p.costo_usd) : '') + '"></label></div>' +
         '<label class="check"><input type="checkbox" id="pe-ctl"' + (p && p.controla_stock ? ' checked' : '') + '> Controlar inventario</label>' +
@@ -137,13 +138,18 @@
       if (e.target.id === 'pe-ctl') { $('#pe-stock-w', el).hidden = !e.target.checked; $('#pe-min-w', el).hidden = !e.target.checked; }
     });
     el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-escanear]')) return TC.mej.abrirEscaner('asignar', function (c) { $('#pe-codigo', el).value = c; });
       if (e.target.closest('[data-guardar]')) {
         var nombre = $('#pe-nombre', el).value.trim();
         var precio = U.round2(U.parseNum($('#pe-precio', el).value));
         var costoTxt = $('#pe-costo', el).value.trim();
         if (!nombre) return U.toast('Escribe el nombre', 'error');
         if (!(precio > 0)) return U.toast('El precio debe ser mayor a 0', 'error');
+        var cod = TC.mej.limpiarCodigo($('#pe-codigo', el).value);
+        var otro = cod ? TC.mej.codigoEnUso(cod, p ? p.id : null) : null;
+        if (otro) return U.toast('Ese código ya es de «' + otro.nombre + '»', 'error');
         var datos = {
+          codigo: cod,
           nombre: nombre,
           precio_usd: precio,
           costo_usd: costoTxt === '' ? null : U.round2(U.parseNum(costoTxt)),

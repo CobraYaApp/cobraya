@@ -5,7 +5,7 @@
  *
  * IMPORTANTE: cada vez que cambies cualquier archivo de la app, sube el número de VERSION.
  */
-const VERSION = 'cobraya-v1.12.0';
+const VERSION = 'cobraya-v1.13.0';
 const SHELL = [
   './',
   'index.html',
